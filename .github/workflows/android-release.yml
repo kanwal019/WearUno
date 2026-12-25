@@ -2,7 +2,8 @@ name: Android release
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,13 +13,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      code: ${{ steps.next.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m unittest discover -s .github/scripts
+      - id: next
+        run: python3 .github/scripts/release.py plan
+
   build:
+    needs: plan
+    if: needs.plan.outputs.version != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
@@ -29,22 +47,49 @@ jobs:
           if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/34.0.0/apksigner" ]]; then
             sdkmanager "platforms;android-35" "build-tools;34.0.0"
           fi
-      - name: Check and build unsigned APK
-        run: sh ./gradlew testDebugUnitTest lintDebug assembleRelease
-      - name: Check main ancestry, version name and version code
-        run: python3 .github/scripts/check-release.py "$GITHUB_REF_NAME"
+      - name: Test, lint and build the planned version
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          CODE: ${{ needs.plan.outputs.code }}
+        run: |
+          sh ./gradlew testDebugUnitTest lintDebug assembleRelease \
+            "-PreleaseVersion=$VERSION" "-PreleaseCode=$CODE"
+          python3 .github/scripts/release.py verify "$VERSION" "$CODE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: unsigned-release
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
+          overwrite: true
+
+  tag:
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the release tag without moving an existing one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.plan.outputs.version }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          if sha=$(gh api "$repo/git/ref/tags/$TAG" --jq .object.sha 2>/dev/null); then
+            test "$sha" = "$GITHUB_SHA" || { echo "$TAG already exists on another commit"; exit 1; }
+          else
+            gh api --method POST "$repo/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+          fi
 
   sign:
-    needs: build
+    needs: [plan, tag]
+    if: vars.ENABLE_RELEASE_SIGNING == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: release
+    env:
+      TAG: v${{ needs.plan.outputs.version }}
     permissions:
       contents: write
     steps:
@@ -68,7 +113,7 @@ jobs:
           key=$(mktemp)
           trap 'rm -f "$key"' EXIT
           printf '%s' "$KEYSTORE" | base64 --decode > "$key"
-          apk="WristRoulette-$GITHUB_REF_NAME.apk"
+          apk="WristRoulette-$TAG.apk"
           signer="$ANDROID_HOME/build-tools/34.0.0/apksigner"
           "$signer" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
@@ -84,7 +129,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          apk="WristRoulette-$GITHUB_REF_NAME.apk"
-          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" \
+          apk="WristRoulette-$TAG.apk"
+          gh release create "$TAG" "$apk" "$apk.sha256" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes \
-            --title "Wrist Roulette $GITHUB_REF_NAME"
+            --title "Wrist Roulette $TAG"

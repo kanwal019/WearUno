@@ -1,6 +1,6 @@
 # Wrist Roulette
 
-**Version 0.1.0** · Wear OS · Android API 30+
+Wear OS · Android API 30+
 
 Wrist Roulette is an offline party game for **2–8 players** sharing one Wear OS watch. Designed for the round Galaxy Watch Ultra display, it picks a player with a spin of the wheel. No phone, account or network connection is needed to play.
 
@@ -37,11 +37,11 @@ To try the game in Android Studio, select a round Wear OS emulator and run the *
 
 [Android CI](.github/workflows/android-ci.yml) runs on branch pushes and pull requests. Open a run under **Actions → Android CI** to download the debug APK and reports for seven days. Debug builds are for testing. Use the original release key for updates distributed to friends.
 
-For a tagged build, follow the [release guide](docs/RELEASE.md). The workflow checks the version, signs the APK and prepares a draft with release notes and a checksum. Publishing the draft makes it public.
+After the first release (`v0.1.0`), use `fix:` for patches, `feat:` for minor versions and `feat!:` for major versions. Pushes to `main` automatically calculate the version, build the APK and create a public tag for qualifying changes. See the [release guide](docs/RELEASE.md) for signing and draft releases.
 
 ## Create a signed APK locally
 
-1. Check [app/build.gradle](app/build.gradle). Version 0.1.0 uses `versionCode 1`. For each update, increase `versionCode` and set `versionName` to the new release number.
+1. Local builds default to 0.1.0 (code 1). For an update, prefer the automated signed draft. To reproduce a tagged version in Android Studio, set `releaseVersion` and `releaseCode` in your local Gradle user properties to the values from the release run, then remove those overrides after building.
 2. In Android Studio, choose **Build → Generate Signed App Bundle or APK → APK** and select the **app** module.
 3. Select the existing release keystore and key alias. Create a key only for the first release. Back up the keystore and credentials securely outside the repository. Updates require the same signing key.
 4. Choose **release** and finish the build. With the default output location, share only `app/release/app-release.apk`. Git ignores the generated output.

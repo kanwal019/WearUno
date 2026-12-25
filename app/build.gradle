@@ -10,8 +10,8 @@ android {
         applicationId 'dev.wristroulette'
         minSdk 30
         targetSdk 35
-        versionCode 1
-        versionName '0.1.0'
+        versionCode providers.gradleProperty('releaseCode').getOrElse('1').toInteger()
+        versionName providers.gradleProperty('releaseVersion').getOrElse('0.1.0')
     }
     buildFeatures { compose true }
     compileOptions {

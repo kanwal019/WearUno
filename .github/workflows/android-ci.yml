@@ -32,6 +32,8 @@ jobs:
           if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/34.0.0/apksigner" ]]; then
             sdkmanager "platforms;android-35" "build-tools;34.0.0"
           fi
+      - name: Test release versioning
+        run: python3 -m unittest discover -s .github/scripts
       - name: Test, build and lint
         run: sh ./gradlew testDebugUnitTest assembleDebug lintDebug --continue
       - name: Upload debug APK
