@@ -1,0 +1,3 @@
+# Wrist Roulette
+Build a standalone offline Wear OS party game for the Galaxy Watch Ultra using Kotlin and Compose for Wear OS. Aim for immediate play on one round watch with no phone, account or backend. Explain unfamiliar Android concepts briefly for a developer experienced in .NET and React.
+Read HANDOFF.md for the current milestone. Keep wheel math independent from rendering. Use JDK 17, Android SDK 35 and the bundled wrapper. Run gradlew.bat testDebugUnitTest assembleDebug on Windows or ./gradlew testDebugUnitTest assembleDebug on Unix. Distinguish build results from emulator and physical device observations.
