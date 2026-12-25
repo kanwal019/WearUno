@@ -1,5 +1,7 @@
 # Wrist Roulette
 
+**Version 0.1.0** · Wear OS · Android API 30+
+
 Wrist Roulette is an offline party game for **2–8 players** sharing one Wear OS watch. Designed for the round Galaxy Watch Ultra display, it picks a player with a spin of the wheel. No phone, account or network connection is needed to play.
 
 ## How to play
@@ -29,7 +31,46 @@ sh ./gradlew testDebugUnitTest assembleDebug
 
 The debug APK, Android’s installable app package, is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-To try the game, select a round Wear OS emulator or a watch running Android API 30 or higher in Android Studio and run the **app** configuration. For a physical watch, enable wireless debugging in Developer options and pair it with Android Studio over the same Wi-Fi network.
+To try the game in Android Studio, select a round Wear OS emulator and run the **app** configuration.
+
+## Create a signed APK for friends
+
+1. Check [app/build.gradle](app/build.gradle). Version 0.1.0 uses `versionCode 1`. For each update, increase `versionCode` and set `versionName` to the new release number.
+2. In Android Studio, choose **Build → Generate Signed App Bundle or APK → APK** and select the **app** module.
+3. Select the existing release keystore and key alias. Create a key only for the first release. Back up the keystore and credentials securely outside the repository. Updates require the same signing key.
+4. Choose **release** and finish the build. With the default output location, share only `app/release/app-release.apk`. Git ignores the generated output.
+
+## Install or update on a Galaxy Watch
+
+Use a trusted Wi-Fi network shared by the watch and PC. On the watch, open **Settings → About watch → Software information** and tap **Software version** five times to enable developer mode. Under **Developer options**, enable **ADB debugging** and **Wireless debugging**, then select **Pair new device**.
+
+Android Debug Bridge (ADB) installs the APK directly on the watch. Run these commands in PowerShell from the repository root. They use the default Windows SDK location and work even when `adb` is missing from `PATH`.
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb version
+$pair = Read-Host 'Enter IP:port from Pair new device'
+& $adb pair $pair
+```
+
+Enter the pairing code when prompted. Return to the main **Wireless debugging** screen and use the **IP address and port** shown there. The connection port can differ from the pairing port.
+
+```powershell
+$watch = Read-Host 'Enter IP:port from Wireless debugging'
+& $adb connect $watch
+& $adb devices
+```
+
+Once the watch appears as `device`, install the signed release. The `-s` option targets that watch even when an emulator is running.
+
+```powershell
+& $adb -s $watch install -r .\app\release\app-release.apk
+& $adb disconnect $watch
+```
+
+After `Success`, turn off wireless debugging and ADB debugging, then open **Wrist Roulette** from the watch’s app drawer.
+
+For updates, reconnect and repeat the install command with the new APK. Pair again only if needed. The `-r` option keeps app data when the signing key matches. If a debug build is already installed with a different key, uninstall it from the watch first. This clears the saved player count.
 
 ## How it works
 
@@ -38,4 +79,6 @@ To try the game, select a round Wear OS emulator or a watch running Android API 
 
 ## Verification status
 
-The current branch has no automated tests yet. A successful build, round-screen layout and pointer alignment still need verification. Check the timing and feel of the haptics on a physical watch. See [HANDOFF.md](HANDOFF.md) for the milestone checklist.
+- Android Studio sync and the Gradle debug build succeeded with JDK 17. Android’s `apksigner` verified the 0.1.0 release APK signature.
+- The unit test task reported `NO-SOURCE`. This branch has no automated tests yet.
+- Round-screen layout, repeated taps and pointer alignment still need emulator checks. Installation and haptic feedback still need confirmation on a physical watch.
