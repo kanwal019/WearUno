@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.0
 
 - Spin a numbered wheel offline with 2–8 players on one Wear OS watch.
 - Remember the player count between games.
