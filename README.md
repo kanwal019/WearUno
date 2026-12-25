@@ -33,7 +33,13 @@ The debug APK, Android’s installable app package, is written to `app/build/out
 
 To try the game in Android Studio, select a round Wear OS emulator and run the **app** configuration.
 
-## Create a signed APK for friends
+## GitHub Actions
+
+[Android CI](.github/workflows/android-ci.yml) runs on branch pushes and pull requests. Open a run under **Actions → Android CI** to download the debug APK and reports for seven days. Debug builds are for testing. Use the original release key for updates distributed to friends.
+
+For a tagged build, follow the [release guide](docs/RELEASE.md). The workflow checks the version, signs the APK and prepares a draft with release notes and a checksum. Publishing the draft makes it public.
+
+## Create a signed APK locally
 
 1. Check [app/build.gradle](app/build.gradle). Version 0.1.0 uses `versionCode 1`. For each update, increase `versionCode` and set `versionName` to the new release number.
 2. In Android Studio, choose **Build → Generate Signed App Bundle or APK → APK** and select the **app** module.
@@ -80,5 +86,5 @@ For updates, reconnect and repeat the install command with the new APK. Pair aga
 ## Verification status
 
 - Android Studio sync and the Gradle debug build succeeded with JDK 17. Android’s `apksigner` verified the 0.1.0 release APK signature.
-- The unit test task reported `NO-SOURCE`. This branch has no automated tests yet.
+- [WheelTest](app/src/test/java/dev/wristroulette/WheelTest.kt) checks pointer wrapping, landings for 2–8 players and deceleration on the JVM.
 - Round-screen layout, repeated taps and pointer alignment still need emulator checks. Installation and haptic feedback still need confirmation on a physical watch.
