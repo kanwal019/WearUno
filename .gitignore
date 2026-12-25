@@ -13,6 +13,8 @@ local.properties
 .vscode/
 
 # Android generated files
+/app/release/
+/app/debug/
 captures/
 .externalNativeBuild/
 .cxx/
