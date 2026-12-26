@@ -20,7 +20,7 @@ Tap the player count, then the gear. **Spin ticks** controls the vibrations as t
 
 ## Build and run
 
-Open the repository root in Android Studio. Set the Gradle JDK to **17** and install **Android SDK Platform 35** through SDK Manager. Use the bundled Gradle wrapper for the checked-out branch.
+Open the repository root in Android Studio. Set the Gradle JDK to **17** and install **Android SDK Platform 35** and **Android SDK Build-Tools 36.0.0** through SDK Manager. Use the bundled Gradle wrapper for the checked-out branch.
 
 Run the test and debug build tasks from the repository root.
 
