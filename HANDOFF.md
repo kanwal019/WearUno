@@ -15,8 +15,10 @@ The game runs offline on one watch. It starts with six players, supports 2–8 a
 
 See the [README](README.md) for Windows setup and watch installation. The [release guide](docs/RELEASE.md) covers automatic versions, tags and signing approval. Keep using the original signing key so existing players can install updates.
 
-## Proposed v0.3.0 plan
+## v0.3.0 plan · Party Challenges
 
-1. Collect feedback from friends playing v0.2.0. Ask whether they can find history and haptic settings and read the winner with eight players. Record watch model, player count, steps and observed result for each issue.
-2. Prioritize reproducible gameplay issues. Use feedback to decide whether to refine the wheel further or prototype a second offline party game. Feature scope is open.
+The owner approved the [original mockup](docs/mockups/party-challenges-v1.png) and chose Casual and Party levels. The [revised mockup](docs/mockups/party-challenges-v2.png) shows the proposed level selector above the categories. Implementation is pending. Keep Classic mode available and gameplay fully offline.
+
+1. Define the [shared challenge pack](docs/PARTY_CHALLENGES.md#shared-challenge-pack), write the prompts and validate the pack before bundling it with Gradle.
+2. Test the pure Kotlin selection logic independently of Compose and wheel math. Integrate the [watch flow](docs/PARTY_CHALLENGES.md#proposed-watch-flow), then check the longest prompts and touch targets on small and large round screens. Continue collecting feedback from v0.2.0 players.
 3. Before the next release, update the signed v0.2.0 installation in place and verify that the player count and both haptic preferences survive.

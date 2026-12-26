@@ -93,4 +93,8 @@ For updates, reconnect and repeat the install command with the new APK. Pair aga
 
 ## Latest milestone · v0.2.0
 
-The project owner signed off on the [v0.2.0 changes](CHANGELOG.md) after playing the signed build on a Galaxy Watch Ultra. See the [handoff](HANDOFF.md) for verification results and the proposed v0.3.0 plan.
+The project owner signed off on the [v0.2.0 changes](CHANGELOG.md) after playing the signed build on a Galaxy Watch Ultra. See the [handoff](HANDOFF.md) for verification results.
+
+## Planned for v0.3.0
+
+[Party Challenges](docs/PARTY_CHALLENGES.md) will add optional prompts after each spin. Classic mode will keep the current wheel. The watch will ship with a [shared challenge pack](docs/PARTY_CHALLENGES.md#shared-challenge-pack) so players can start offline and a future mobile app can use the same content.
