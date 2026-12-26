@@ -29,6 +29,7 @@ import kotlinx.coroutines.delay
 private const val RESULT_AWAKE_MS = 5_000L
 
 private val mint = wheelColors.first()
+private enum class Panel { HISTORY, HAPTICS }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,17 +37,37 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("game", MODE_PRIVATE)
         setContent {
             MaterialTheme {
-                Game(prefs.getInt("count", 6)) { prefs.edit().putInt("count", it).apply() }
+                var haptics by remember {
+                    mutableStateOf(HapticSettings(
+                        ticks = prefs.getBoolean("spinTicks", true),
+                        winner = prefs.getBoolean("winnerHaptic", true)
+                    ))
+                }
+                Game(
+                    initial = remember { prefs.getInt("count", 6) },
+                    save = { prefs.edit().putInt("count", it).apply() },
+                    haptics = haptics,
+                    onHapticsChange = {
+                        haptics = it
+                        prefs.edit().putBoolean("spinTicks", it.ticks)
+                            .putBoolean("winnerHaptic", it.winner).apply()
+                    }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun Game(initial: Int, save: (Int) -> Unit) {
+private fun Game(
+    initial: Int,
+    save: (Int) -> Unit,
+    haptics: HapticSettings,
+    onHapticsChange: (HapticSettings) -> Unit
+) {
     var count by rememberSaveable { mutableIntStateOf(initial) }
     var editing by rememberSaveable { mutableStateOf(false) }
-    var showingHistory by rememberSaveable { mutableStateOf(false) }
+    var panel by rememberSaveable { mutableStateOf<Panel?>(null) }
     var history by rememberSaveable { mutableStateOf(emptyList<Int>()) }
     var angle by rememberSaveable { mutableDoubleStateOf(-180.0 / count) }
     var spinning by remember { mutableStateOf(false) }
@@ -55,10 +76,10 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
     val view = LocalView.current
     val openHistory = {
         holdingResult = false
-        showingHistory = true
+        panel = Panel.HISTORY
     }
-    BackHandler(editing || showingHistory) {
-        if (showingHistory) showingHistory = false else editing = false
+    BackHandler(editing || panel != null) {
+        if (panel != null) panel = null else editing = false
     }
     if (spinning || holdingResult) {
         // The visible window owns this request. Wear OS handles idle time otherwise.
@@ -87,7 +108,7 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
             val t = (now - epoch) / 3_600_000_000.0
             angle = start + distance * Wheel.progress(t)
             val next = Wheel.sector(angle, count)
-            if (next != previous && now - lastTick > 75_000_000) {
+            if (haptics.ticks && next != previous && now - lastTick > 75_000_000) {
                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 lastTick = now
             }
@@ -98,12 +119,14 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
         history = recordSpin(history, winner)
         holdingResult = true
         spinning = false
-        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        if (haptics.winner) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         val d = minOf(maxWidth, maxHeight)
-        if (showingHistory) {
-            HistoryScreen(d, history) { showingHistory = false }
+        if (panel == Panel.HISTORY) {
+            HistoryScreen(d, history) { panel = null }
+        } else if (panel == Panel.HAPTICS) {
+            HapticsScreen(d, haptics, onHapticsChange) { panel = null }
         } else if (editing) {
             PlayerPicker(
                 diameter = d,
@@ -119,7 +142,8 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
                     }
                 },
                 onDone = { editing = false },
-                onHistory = openHistory
+                onHistory = openHistory,
+                onSettings = { panel = Panel.HAPTICS }
             )
         } else {
             // Only a fresh result gets a timeline. Replay cancels it immediately.
