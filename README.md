@@ -10,6 +10,9 @@ Wrist Roulette is an offline party game for **2–8 players** sharing one Wear O
 2. Tap the player count, adjust it with **−** or **+**, then tap **OK**.
 3. Tap **Spin**. Every player has an equal chance. The wheel slows to a stop over 3.6 seconds, and the controls stay disabled during the spin.
 4. The pointer at twelve o’clock marks the winner. The same number appears in the center. Tap **Again** for another round.
+5. Swipe up on the stopped wheel or tap the clock icon in the player picker to see **History**. Read left to right, starting at the top. Tap **Back** to return.
+
+History shows the last 10 completed spins in the current game, newest first. The colors match the wheel. Changing the player count clears the results, even if you later switch back to the previous count.
 
 ## Build and run
 
