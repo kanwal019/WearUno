@@ -29,8 +29,8 @@ jobs:
           cache: gradle
       - name: Ensure Android SDK components are available
         run: |
-          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/34.0.0/apksigner" ]]; then
-            sdkmanager "platforms;android-35" "build-tools;34.0.0"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            sdkmanager "platforms;android-35" "build-tools;36.0.0"
           fi
       - name: Test release versioning
         run: python3 -m unittest discover -s .github/scripts

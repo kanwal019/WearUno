@@ -44,8 +44,8 @@ jobs:
           java-version: '17'
       - name: Ensure Android SDK components are available
         run: |
-          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/34.0.0/apksigner" ]]; then
-            sdkmanager "platforms;android-35" "build-tools;34.0.0"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            sdkmanager "platforms;android-35" "build-tools;36.0.0"
           fi
       - name: Test, lint and build the planned version
         env:
@@ -97,7 +97,7 @@ jobs:
         with:
           name: unsigned-release
       - name: Ensure signing tools are available
-        run: test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner" || sdkmanager "build-tools;34.0.0"
+        run: test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" || sdkmanager "build-tools;36.0.0"
       - name: Sign with the original release key
         shell: bash
         env:
@@ -114,7 +114,7 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s' "$KEYSTORE" | base64 --decode > "$key"
           apk="WristRoulette-$TAG.apk"
-          signer="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           "$signer" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
             --out "$apk" app-release-unsigned.apk
