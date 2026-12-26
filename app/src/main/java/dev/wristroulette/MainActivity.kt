@@ -5,6 +5,9 @@ import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -112,8 +115,16 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
                     colors = ButtonDefaults.buttonColors(backgroundColor = mint)) { Text("OK", color = ink) }
             }
         } else {
-            Dial(count, winner, spinning) { angle }
-            WheelControls(d, count, winner, spinning,
+            // Only a fresh result gets a timeline. Replay cancels it immediately.
+            val celebration = if (holdingResult) {
+                val clock = remember { Animatable(0f) }
+                LaunchedEffect(clock) {
+                    clock.animateTo(1f, tween(1_200, easing = LinearEasing))
+                }
+                clock.asState()
+            } else null
+            Dial(count, winner, spinning, celebration) { angle }
+            WheelControls(d, count, winner, spinning, celebration,
                 onSpin = { holdingResult = false; winner = 0; spinning = true },
                 onEdit = { holdingResult = false; editing = true })
         }
@@ -126,6 +137,7 @@ private fun WheelControls(
     count: Int,
     winner: Int,
     spinning: Boolean,
+    celebration: State<Float>?,
     onSpin: () -> Unit,
     onEdit: () -> Unit
 ) {
@@ -156,6 +168,11 @@ private fun WheelControls(
                     color = accent, fontSize = scaled(.065f), lineHeight = scaled(.072f),
                     fontWeight = FontWeight.Black, maxLines = 1,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        .graphicsLayer {
+                            val scale = Celebration.labelScale(celebration?.value ?: 1f)
+                            scaleX = scale
+                            scaleY = scale
+                        }
                 )
                 val size = scaled(if (winner > 0) .144f else .17f)
                 Text(
