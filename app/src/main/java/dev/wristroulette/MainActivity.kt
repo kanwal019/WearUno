@@ -1,7 +1,5 @@
 package dev.wristroulette
 
-import android.graphics.Paint
-import android.graphics.Typeface
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
@@ -14,19 +12,16 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.wear.compose.material.*
-import kotlin.math.*
 
 private val ink = Color(0xff10121a)
-private val mint = Color(0xffa5ffce)
-private val colors = listOf(mint,Color(0xffff895f),Color(0xffc6adff),Color(0xffffe376),
-    Color(0xff7bdfff),Color(0xffff96b5),Color(0xffbfea66),Color(0xff94acff))
+private val mint = wheelColors.first()
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,54 +92,72 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
                     colors = ButtonDefaults.buttonColors(backgroundColor = mint)) { Text("OK", color = ink) }
             }
         } else {
-            Dial(count, winner) { angle }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(Modifier.width(d * .51f).height(d * .285f).clickable(enabled = !spinning, role = Role.Button,
-                    onClickLabel = "Spin wheel") { winner = 0; spinning = true },
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Text(if (winner > 0) "PLAYER $winner" else "WRIST", color = mint, fontSize = (d.value * .061f).sp,
-                        fontWeight = FontWeight.Bold, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                    Text(when { spinning -> "•••"; winner > 0 -> "AGAIN"; else -> "SPIN" },
-                        color = Color.White, fontSize = (d.value * .124f).sp, fontWeight = FontWeight.Black)
-                }
-                Box(Modifier.size(d * .49f, d * .21f).clip(CircleShape).background(Color(0xff282d39))
-                    .clickable(enabled = !spinning, role = Role.Button) { editing = true }, contentAlignment = Alignment.Center) {
-                    Text("$count players", color = Color.White, fontSize = (d.value * .068f).sp)
-                }
-            }
+            Dial(count, winner, spinning) { angle }
+            WheelControls(d, count, winner, spinning,
+                onSpin = { winner = 0; spinning = true },
+                onEdit = { editing = true })
         }
     }
 }
 
 @Composable
-private fun Dial(count: Int, winner: Int, rotation: () -> Double) {
-    val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.DEFAULT_BOLD
-        textAlign = Paint.Align.CENTER
-        color = ink.toArgb()
-    } }
-    Canvas(Modifier.fillMaxSize()) {
-        val radius = size.minDimension * .48f
-        val sweep = 360f / count
-        val offset = rotation().toFloat() - 90f
-        paint.textSize = radius * .19f
-        repeat(count) { i ->
-            val start = offset + i * sweep
-            val radians = Math.toRadians((start + sweep / 2).toDouble())
-            val c = colors[i]
-            drawArc(if (winner == 0 || winner == i + 1) c else c.copy(alpha = .5f),
-                start + 1f, sweep - 2f, true, center - Offset(radius, radius), Size(radius * 2, radius * 2))
-            drawContext.canvas.nativeCanvas.drawText((i + 1).toString(),
-                center.x + radius * .81f * cos(radians).toFloat(),
-                center.y + radius * .81f * sin(radians).toFloat() - (paint.ascent() + paint.descent()) / 2, paint)
+private fun WheelControls(
+    diameter: Dp,
+    count: Int,
+    winner: Int,
+    spinning: Boolean,
+    onSpin: () -> Unit,
+    onEdit: () -> Unit
+) {
+    val accent = if (winner > 0) wheelColors[winner - 1] else mint
+    // Keep the labels within the circular hub, even on smaller screens.
+    val density = LocalDensity.current
+    fun scaled(fraction: Float) = with(density) { (diameter * fraction).toSp() }
+
+    Column(
+        modifier = Modifier.offset(y = diameter * .026f),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(
+            Modifier.size(diameter * .52f, diameter * .27f)
+                .clickable(enabled = !spinning, role = Role.Button,
+                    onClickLabel = "Spin wheel", onClick = onSpin),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            if (spinning) {
+                Row(Modifier.semantics { contentDescription = "Spinning" },
+                    horizontalArrangement = Arrangement.spacedBy(diameter * .028f)) {
+                    repeat(3) { Box(Modifier.size(diameter * .062f).background(mint, CircleShape)) }
+                }
+            } else {
+                Text(
+                    if (winner > 0) "PLAYER $winner" else "WRIST",
+                    color = accent, fontSize = scaled(.065f), lineHeight = scaled(.072f),
+                    fontWeight = FontWeight.Black, maxLines = 1,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+                val size = scaled(if (winner > 0) .144f else .17f)
+                Text(
+                    if (winner > 0) "AGAIN" else "SPIN",
+                    color = Color.White, fontSize = size, lineHeight = size,
+                    fontWeight = FontWeight.Black, letterSpacing = (-.035).em, maxLines = 1
+                )
+            }
         }
-        drawCircle(Color.Black, radius * .66f)
-        drawCircle(ink, radius * .63f)
-        drawPath(Path().apply {
-            moveTo(center.x - radius * .1f, center.y - radius)
-            lineTo(center.x + radius * .1f, center.y - radius)
-            lineTo(center.x, center.y - radius * .87f)
-            close()
-        }, Color.Black)
+        Box(
+            Modifier.size(diameter * .38f, diameter * .17f)
+                .clickable(enabled = !spinning, role = Role.Button, onClick = onEdit),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier.size(diameter * .34f, diameter * .112f)
+                    .clip(CircleShape).background(Color(0xff252528)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("$count players", color = if (spinning) Color.Gray else Color.White,
+                    fontSize = scaled(.054f), fontWeight = FontWeight.Bold, maxLines = 1)
+            }
+        }
     }
 }
