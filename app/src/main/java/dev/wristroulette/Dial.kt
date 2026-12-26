@@ -1,0 +1,126 @@
+package dev.wristroulette
+
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Typeface
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.sin
+
+internal val wheelColors = listOf(
+    Color(0xff61f7a4), Color(0xffff7817), Color(0xffb989fa), Color(0xffffdc10),
+    Color(0xff51baf8), Color(0xffff6479), Color(0xffbfea66), Color(0xff809aff)
+)
+
+// Inset the two arcs by the same pixel distance to keep the gaps parallel.
+// A rounded stroke expands this inset shape to the final segment outline.
+private fun segment(radius: Float, sweep: Float, corner: Float): Path {
+    val outer = radius - corner
+    val inner = radius * .577f + corner
+    val inset = corner + radius * .016f
+    fun trim(r: Float) = Math.toDegrees(asin((inset / r).toDouble())).toFloat()
+    val a = trim(outer)
+    val b = trim(inner)
+    return Path().apply {
+        arcTo(-outer, -outer, outer, outer, a, sweep - 2 * a, true)
+        arcTo(-inner, -inner, inner, inner, sweep - b, 2 * b - sweep, false)
+        close()
+    }
+}
+
+@Composable
+internal fun Dial(count: Int, winner: Int, spinning: Boolean, rotation: () -> Double) {
+    Spacer(Modifier.fillMaxSize().drawWithCache {
+        val radius = size.minDimension * .48f
+        val sweep = 360f / count
+        val corner = radius * .045f
+        val wedge = segment(radius, sweep, corner)
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL_AND_STROKE
+            strokeWidth = corner * 2
+            strokeJoin = Paint.Join.ROUND
+        }
+        val number = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+            textAlign = Paint.Align.CENTER
+            textSize = radius * .285f
+        }
+        val labels = List(count) { (it + 1).toString() }
+        val baseline = -(number.ascent() + number.descent()) / 2
+        val pointer = Path().apply {
+            moveTo(-radius * .075f, -radius * 1.01f)
+            lineTo(radius * .075f, -radius * 1.01f)
+            lineTo(0f, -radius * .903f)
+            close()
+        }
+        val accent = Paint(Paint.ANTI_ALIAS_FLAG)
+        val sparkle = Path().apply {
+            moveTo(0f, -1f)
+            quadTo(.12f, -.12f, 1f, 0f)
+            quadTo(.12f, .12f, 0f, 1f)
+            quadTo(-.12f, .12f, -1f, 0f)
+            quadTo(-.12f, -.12f, 0f, -1f)
+        }
+
+        onDrawBehind {
+            val offset = rotation().toFloat() - 90f
+            val canvas = drawContext.canvas.nativeCanvas
+            canvas.save()
+            canvas.translate(size.width / 2, size.height / 2)
+            repeat(count) { i ->
+                val start = offset + i * sweep
+                fill.color = wheelColors[i].toArgb()
+                if (winner != 0 && winner != i + 1) fill.alpha = 145
+                canvas.save()
+                canvas.rotate(start)
+                canvas.drawPath(wedge, fill)
+                canvas.restore()
+
+                val angle = Math.toRadians((start + sweep / 2).toDouble())
+                val distance = radius * .75f
+                canvas.drawText(labels[i], distance * cos(angle).toFloat(),
+                    distance * sin(angle).toFloat() + baseline, number)
+            }
+            if (spinning) {
+                accent.color = wheelColors.first().toArgb()
+                accent.style = Paint.Style.STROKE
+                accent.strokeCap = Paint.Cap.ROUND
+                accent.strokeWidth = radius * .015f
+                val edge = radius * 1.02f
+                repeat(3) {
+                    canvas.drawArc(-edge, -edge, edge, edge, offset + it * 120, 32f, false, accent)
+                }
+            } else if (winner > 0) {
+                accent.color = wheelColors[winner - 1].toArgb()
+                fun star(x: Float, y: Float, scale: Float) {
+                    canvas.save()
+                    canvas.translate(x * radius, y * radius)
+                    canvas.scale(scale * radius, scale * radius)
+                    canvas.drawPath(sparkle, accent)
+                    canvas.restore()
+                }
+                star(-.15f, -.44f, .055f)
+                star(.16f, -.42f, .039f)
+                star(-.32f, .16f, .036f)
+                star(.32f, .16f, .045f)
+            }
+            accent.color = android.graphics.Color.BLACK
+            accent.style = Paint.Style.FILL_AND_STROKE
+            accent.strokeJoin = Paint.Join.ROUND
+            accent.strokeWidth = radius * .038f
+            canvas.drawPath(pointer, accent)
+            accent.style = Paint.Style.FILL
+            accent.color = android.graphics.Color.WHITE
+            canvas.drawPath(pointer, accent)
+            canvas.restore()
+        }
+    })
+}
