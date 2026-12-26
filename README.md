@@ -13,7 +13,7 @@ Wrist Roulette is an offline party game for **2–8 players** sharing one Wear O
 
 ## Build and run
 
-Open the repository root in Android Studio. Set the Gradle JDK to **17** and install **Android SDK Platform 35** through SDK Manager. The bundled Gradle 8.9 wrapper downloads dependencies on first use.
+Open the repository root in Android Studio. Set the Gradle JDK to **17** and install **Android SDK Platform 35** through SDK Manager. Use the bundled Gradle wrapper for the checked-out branch.
 
 Run the test and debug build tasks from the repository root.
 
@@ -83,8 +83,9 @@ For updates, reconnect and repeat the install command with the new APK. Pair aga
 - [MainActivity.kt](app/src/main/java/dev/wristroulette/MainActivity.kt) draws the wheel with Compose for Wear OS, handles taps and requests haptic ticks during the spin followed by a confirmation pulse. It saves the player count in SharedPreferences, Android’s local key-value store.
 - [Wheel.kt](app/src/main/java/dev/wristroulette/Wheel.kt) contains the pure Kotlin math. It picks a player uniformly, chooses a landing point away from the wedge boundaries and calculates the slowdown independently of rendering.
 
-## Verification status
+## Phase 1 complete · v0.1.0
 
-- Android Studio sync and the Gradle debug build succeeded with JDK 17. Android’s `apksigner` verified the 0.1.0 release APK signature.
-- [WheelTest](app/src/test/java/dev/wristroulette/WheelTest.kt) checks pointer wrapping, landings for 2–8 players and deceleration on the JVM.
-- Round-screen layout, repeated taps and pointer alignment still need emulator checks. Installation and haptic feedback still need confirmation on a physical watch.
+The project owner validated [v0.1.0](CHANGELOG.md) on a Galaxy Watch Ultra and shared the APK privately with friends.
+
+- **Build and tests.** [WheelTest](app/src/test/java/dev/wristroulette/WheelTest.kt) covers pointer wrapping, landings for 2–8 players and deceleration. The [release workflow](https://github.com/kanwal019/WearUno/actions/runs/51866887111) built the APK, verified its signing certificate and created a draft release.
+- **Emulator coverage.** Separate round-screen emulator results are still unrecorded. See the [handoff](HANDOFF.md) for follow-up checks.
