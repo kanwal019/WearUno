@@ -1,19 +1,16 @@
 package dev.wristroulette
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -32,7 +29,8 @@ internal fun PlayerPicker(
     count: Int,
     onStep: (Int) -> Unit,
     onDone: () -> Unit,
-    onHistory: () -> Unit
+    onHistory: () -> Unit,
+    onSettings: () -> Unit
 ) {
     val density = LocalDensity.current
     fun scaled(fraction: Float) = with(density) { (diameter * fraction).toSp() }
@@ -82,8 +80,8 @@ internal fun PlayerPicker(
             }
         }
         Row(
-            Modifier.offset(y = diameter * .25f),
-            horizontalArrangement = Arrangement.spacedBy(diameter * .035f)
+            Modifier.offset(y = diameter * .24f),
+            horizontalArrangement = Arrangement.spacedBy(diameter * .02f)
         ) {
             Button(
                 onClick = onHistory,
@@ -92,14 +90,28 @@ internal fun PlayerPicker(
             ) {
                 HistoryIcon(Modifier.size(buttonSize * .54f))
             }
-            Box(
-                Modifier.size(diameter * .35f, buttonSize)
-                    .clip(CircleShape)
-                    .background(mint)
-                    .clickable(role = Role.Button, onClick = onDone),
-                contentAlignment = Alignment.Center
+            Button(
+                onClick = onDone,
+                modifier = Modifier.size(buttonSize),
+                colors = ButtonDefaults.buttonColors(backgroundColor = mint)
             ) {
                 Text("OK", fontSize = scaled(.09f), fontWeight = FontWeight.Black, color = Color.Black)
+            }
+            Button(
+                onClick = onSettings,
+                modifier = Modifier.size(buttonSize).semantics { contentDescription = "Haptic settings" },
+                colors = ButtonDefaults.buttonColors(backgroundColor = charcoal)
+            ) {
+                Canvas(Modifier.size(buttonSize * .52f)) {
+                    val r = size.minDimension / 2
+                    drawCircle(mint, r * .57f, style = Stroke(r * .44f))
+                    repeat(8) { tooth ->
+                        rotate(tooth * 45f) {
+                            drawLine(mint, Offset(r, .28f * r), Offset(r, .16f * r),
+                                r * .32f, StrokeCap.Round)
+                        }
+                    }
+                }
             }
         }
     }
