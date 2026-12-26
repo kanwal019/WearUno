@@ -34,7 +34,9 @@ Track shown prompts by ID for the session, including skipped prompts. Draw unifo
 
 ## Shared challenge pack
 
-Keep one source of content in the repository so the watch and a future mobile app can read the same JSON. The proposed paths are `content/schemas/challenge-pack-v1.schema.json` for the format and `content/packs/party-essentials.en.json` for the English pack.
+Keep one source of content so the watch and a future mobile app can read the same JSON. The proposed paths are `content/schemas/challenge-pack-v1.schema.json` for the format and `content/packs/party-essentials.en.json` for the English pack.
+
+The schema and examples in this document use the [MIT License](../LICENSE). Original prompts in the English pack use the [pack terms](../content/packs/LICENSE). Include the applicable notices in distributed builds. A public pack is visible to anyone. Keep unreleased commercial packs in private storage.
 
 This shortened example shows one category and one prompt.
 
@@ -68,4 +70,4 @@ A mobile app can bundle the same pack and use the same validation examples. The 
 
 For v0.3.0, ship content updates with the APK. If packs need independent releases later, consider hosting static JSON on Amazon S3 with optional CloudFront delivery. Download between games, validate before replacing the local copy and keep the bundled pack as a fallback. No AWS SDK or background sync is planned for the watch in v0.3.0.
 
-Consider a .NET API on AWS when features such as shared custom packs or account sync need server-side logic. Hosting, authentication and storage choices remain open.
+Consider a .NET API on AWS when features such as shared custom packs or account sync need server-side logic. Keep proprietary service code and infrastructure in a separate private repository. Hosting, authentication and storage choices remain open.

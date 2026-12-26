@@ -98,3 +98,9 @@ The project owner signed off on the [v0.2.0 changes](CHANGELOG.md) after playing
 ## Planned for v0.3.0
 
 [Party Challenges](docs/PARTY_CHALLENGES.md) will add optional prompts after each spin. Classic mode will keep the current wheel. The watch will ship with a [shared challenge pack](docs/PARTY_CHALLENGES.md#shared-challenge-pack) so players can start offline and a future mobile app can use the same content.
+
+## Licensing
+
+The [MIT License](LICENSE) covers the project code, including the challenge engine, shared schemas and documentation unless separate terms are identified. Keep the MIT copyright and permission notices with copies or substantial portions of the software.
+
+Separate terms cover [original challenge packs](content/packs/LICENSE) and [brand artwork](branding/LICENSE). The existing examples and mockups published through commit `80a83c6` retain their original permissions. Third-party materials retain their own terms.

@@ -19,6 +19,6 @@ See the [README](README.md) for Windows setup and watch installation. The [relea
 
 The owner approved the [original mockup](docs/mockups/party-challenges-v1.png) and chose Casual and Party levels. The [revised mockup](docs/mockups/party-challenges-v2.png) shows the proposed level selector above the categories. Implementation is pending. Keep Classic mode available and gameplay fully offline.
 
-1. Define the [shared challenge pack](docs/PARTY_CHALLENGES.md#shared-challenge-pack), write the prompts and validate the pack before bundling it with Gradle.
+1. Define the [shared challenge pack](docs/PARTY_CHALLENGES.md#shared-challenge-pack), write the prompts and validate the pack before bundling it with Gradle. Include the [applicable notices](README.md#licensing) in the APK. Put new proprietary artwork in `branding/` or explicitly reference its terms alongside the asset.
 2. Test the pure Kotlin selection logic independently of Compose and wheel math. Integrate the [watch flow](docs/PARTY_CHALLENGES.md#proposed-watch-flow), then check the longest prompts and touch targets on small and large round screens. Continue collecting feedback from v0.2.0 players.
 3. Before the next release, update the signed v0.2.0 installation in place and verify that the player count and both haptic preferences survive.
