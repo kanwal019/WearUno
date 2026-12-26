@@ -14,6 +14,10 @@ Wrist Roulette is an offline party game for **2–8 players** sharing one Wear O
 
 History shows the last 10 completed spins in the current game, newest first. The colors match the wheel. Changing the player count clears the results, even if you later switch back to the previous count.
 
+## Haptic settings
+
+Tap the player count, then the gear. **Spin ticks** controls the vibrations as the wheel turns. **Winner** controls the final vibration when it stops. Both are on by default and respect the watch’s system settings. Changes are saved immediately on the watch. Tap **Back**, then **OK** to return to the wheel.
+
 ## Build and run
 
 Open the repository root in Android Studio. Set the Gradle JDK to **17** and install **Android SDK Platform 35** through SDK Manager. Use the bundled Gradle wrapper for the checked-out branch.
