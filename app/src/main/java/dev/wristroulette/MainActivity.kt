@@ -26,7 +26,6 @@ import kotlinx.coroutines.delay
 
 private const val RESULT_AWAKE_MS = 5_000L
 
-private val ink = Color(0xff10121a)
 private val mint = wheelColors.first()
 
 class MainActivity : ComponentActivity() {
@@ -93,27 +92,20 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         val d = minOf(maxWidth, maxHeight)
         if (editing) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("PLAYERS", color = mint, fontWeight = FontWeight.Bold)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    for (step in listOf(-1, 1)) {
-                        if (step == 1) Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) {
-                            Text("$count", fontSize = 30.sp, fontWeight = FontWeight.Black)
-                        }
-                        Button(enabled = count + step in 2..8, onClick = {
-                            count += step
-                            save(count)
-                            winner = 0
-                            angle = -180.0 / count
-                        }, modifier = Modifier.size(48.dp), colors = ButtonDefaults.buttonColors(backgroundColor = ink)) {
-                            Text(if (step < 0) "−" else "+", color = if (count + step in 2..8) mint else Color.Gray, fontSize = 24.sp)
-                        }
+            PlayerPicker(
+                diameter = d,
+                count = count,
+                onStep = { step ->
+                    val next = count + step
+                    if (next in playerRange) {
+                        count = next
+                        save(next)
+                        winner = 0
+                        angle = -180.0 / next
                     }
-                }
-                Spacer(Modifier.height(6.dp))
-                Button(onClick = { editing = false }, modifier = Modifier.size(48.dp),
-                    colors = ButtonDefaults.buttonColors(backgroundColor = mint)) { Text("OK", color = ink) }
-            }
+                },
+                onDone = { editing = false }
+            )
         } else {
             // Only a fresh result gets a timeline. Replay cancels it immediately.
             val celebration = if (holdingResult) {
