@@ -1,0 +1,115 @@
+package dev.wristroulette
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material.Button
+import androidx.wear.compose.material.ButtonDefaults
+import androidx.wear.compose.material.Text
+
+internal val playerRange = 2..8
+private val charcoal = Color(0xff252528)
+
+@Composable
+internal fun PlayerPicker(
+    diameter: Dp,
+    count: Int,
+    onStep: (Int) -> Unit,
+    onDone: () -> Unit
+) {
+    val density = LocalDensity.current
+    fun scaled(fraction: Float) = with(density) { (diameter * fraction).toSp() }
+    val buttonSize = (diameter * .25f).coerceAtLeast(48.dp)
+    val mint = wheelColors.first()
+
+    Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
+        // Each lit arc corresponds to the same numbered player on the wheel.
+        Canvas(Modifier.fillMaxSize()) {
+            val radius = size.minDimension * .434f
+            val stroke = Stroke(width = size.minDimension * .042f, cap = StrokeCap.Round)
+            val step = 120f / playerRange.last
+            repeat(playerRange.last) { index ->
+                drawArc(
+                    color = if (index < count) wheelColors[index] else charcoal,
+                    startAngle = -150f + index * step + 4f,
+                    sweepAngle = step - 8f,
+                    useCenter = false,
+                    topLeft = center - Offset(radius, radius),
+                    size = Size(radius * 2, radius * 2),
+                    style = stroke
+                )
+            }
+        }
+        Text(
+            "PLAYERS", modifier = Modifier.offset(y = diameter * -.255f),
+            fontSize = scaled(.078f), fontWeight = FontWeight.Black, color = mint
+        )
+        Row(
+            Modifier.width(diameter * .86f).offset(y = diameter * -.025f),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            StepButton(buttonSize, increase = false, enabled = count > playerRange.first) {
+                onStep(-1)
+            }
+            Text(
+                "$count", color = Color.White, fontWeight = FontWeight.Black,
+                fontSize = scaled(.265f), lineHeight = scaled(.28f),
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription = "$count players"
+                    liveRegion = LiveRegionMode.Polite
+                }
+            )
+            StepButton(buttonSize, increase = true, enabled = count < playerRange.last) {
+                onStep(1)
+            }
+        }
+        Box(
+            Modifier.offset(y = diameter * .27f)
+                .size(diameter * .44f, buttonSize)
+                .clip(CircleShape)
+                .background(mint)
+                .clickable(role = Role.Button, onClick = onDone),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("OK", fontSize = scaled(.09f), fontWeight = FontWeight.Black, color = Color.Black)
+        }
+    }
+}
+
+@Composable
+private fun StepButton(diameter: Dp, increase: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(diameter).semantics {
+            contentDescription = if (increase) "Add player" else "Remove player"
+        },
+        colors = ButtonDefaults.buttonColors(backgroundColor = charcoal)
+    ) {
+        Canvas(Modifier.size(diameter * .4f)) {
+            val color = if (enabled) wheelColors.first() else Color.DarkGray
+            val width = size.width * .16f
+            drawLine(color, Offset(0f, center.y), Offset(size.width, center.y), width, StrokeCap.Round)
+            if (increase) {
+                drawLine(color, Offset(center.x, 0f), Offset(center.x, size.height), width, StrokeCap.Round)
+            }
+        }
+    }
+}
