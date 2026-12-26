@@ -1,19 +1,22 @@
 # Wrist Roulette handoff
 
-## Phase 1 complete
+## v0.2.0 signed off · 2026-12-26
 
-[v0.1.0](https://github.com/kanwal019/WearUno/tree/v0.1.0) is the baseline for Spin the Wheel. The owner liked the first version and shared it privately with a couple of friends. Feedback from those players is pending.
+[v0.2.0](https://github.com/kanwal019/WearUno/tree/v0.2.0) at `890373f` is the baseline for Spin the Wheel. The owner approved the experience on a Galaxy Watch Ultra. See the [changelog](CHANGELOG.md) for the redesigned wheel, player picker, screen wake behavior, history and haptics.
 
 The game runs offline on one watch. It starts with six players, supports 2–8 and saves the count in SharedPreferences. Each player has equal odds. The wheel slows over 3.6 seconds and shows the winner at twelve o’clock. Keep the selection and slowdown math in `Wheel.kt` independent of Compose rendering.
 
 ## Verification and delivery
 
-- **Build and CI.** The three JVM wheel tests passed. The [v0.1.0 workflow](https://github.com/kanwal019/WearUno/actions/runs/51866887111) built and signed the APK, verified its certificate and created a draft with a SHA-256 checksum.
-- **Physical watch.** The owner confirmed validation on a Galaxy Watch Ultra. Individual observations about haptic timing and touch targets were not recorded.
-- **Emulator.** No completed round-screen test is documented. When changing the UI, check small and large round displays for clipping, label readability, repeated taps and alignment between the pointer and winner.
+- **Build and CI.** Seven JVM tests passed across wheel math, celebration timing and history. The debug build passed. The [release workflow](https://github.com/kanwal019/WearUno/actions/runs/51945481724) passed on retry, verified the signing certificate and created a draft with the signed APK and checksum.
+- **Emulator.** Checks on small and large round API 33 displays covered readability, pointer alignment and repeated taps. Additional emulator checks covered replay, screen timeout, history retention and reset, and haptic preferences. Vibration logs confirmed the four toggle combinations.
+- **Physical watch.** The Galaxy Watch Ultra reported version 0.2.0 (code 2). The installed APK matched the downloaded signed APK by SHA-256. The owner approved gameplay, animation, responsiveness and haptics.
+- **Upgrade coverage.** The prior watch installation used the debug key. An in-place upgrade from signed v0.1.0 remains unverified. Keep the signed v0.2.0 installation for the next upgrade test.
 
 See the [README](README.md) for Windows setup and watch installation. The [release guide](docs/RELEASE.md) covers automatic versions, tags and signing approval. Keep using the original signing key so existing players can install updates.
 
-## Next milestone
+## Proposed v0.3.0 plan
 
-Collect feedback before choosing the scope of v0.2.0. For each issue, record the watch model, player count, steps and observed result. Keep the current gameplay as the baseline. A custom icon, visual polish and additional party games remain ideas for consideration.
+1. Collect feedback from friends playing v0.2.0. Ask whether they can find history and haptic settings and read the winner with eight players. Record watch model, player count, steps and observed result for each issue.
+2. Prioritize reproducible gameplay issues. Use feedback to decide whether to refine the wheel further or prototype a second offline party game. Feature scope is open.
+3. Before the next release, update the signed v0.2.0 installation in place and verify that the player count and both haptic preferences survive.

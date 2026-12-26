@@ -74,10 +74,11 @@ $watch = Read-Host 'Enter IP:port from Wireless debugging'
 & $adb devices
 ```
 
-Once the watch appears as `device`, install the signed release. The `-s` option targets that watch even when an emulator is running.
+Once the watch appears as `device`, install the signed APK. This example assumes you saved the v0.2.0 APK in Downloads. The `-s` option targets that watch even when an emulator is running.
 
 ```powershell
-& $adb -s $watch install -r .\app\release\app-release.apk
+$apk = "$env:USERPROFILE\Downloads\WristRoulette-v0.2.0.apk"
+& $adb -s $watch install -r $apk
 & $adb disconnect $watch
 ```
 
@@ -90,9 +91,6 @@ For updates, reconnect and repeat the install command with the new APK. Pair aga
 - [MainActivity.kt](app/src/main/java/dev/wristroulette/MainActivity.kt) draws the wheel with Compose for Wear OS, handles taps and requests haptic ticks during the spin followed by a confirmation pulse. It saves the player count in SharedPreferences, Android’s local key-value store.
 - [Wheel.kt](app/src/main/java/dev/wristroulette/Wheel.kt) contains the pure Kotlin math. It picks a player uniformly, chooses a landing point away from the wedge boundaries and calculates the slowdown independently of rendering.
 
-## Phase 1 complete · v0.1.0
+## Latest milestone · v0.2.0
 
-The project owner validated [v0.1.0](CHANGELOG.md) on a Galaxy Watch Ultra and shared the APK privately with friends.
-
-- **Build and tests.** [WheelTest](app/src/test/java/dev/wristroulette/WheelTest.kt) covers pointer wrapping, landings for 2–8 players and deceleration. The [release workflow](https://github.com/kanwal019/WearUno/actions/runs/51866887111) built the APK, verified its signing certificate and created a draft release.
-- **Emulator coverage.** Separate round-screen emulator results are still unrecorded. See the [handoff](HANDOFF.md) for follow-up checks.
+The project owner signed off on the [v0.2.0 changes](CHANGELOG.md) after playing the signed build on a Galaxy Watch Ultra. See the [handoff](HANDOFF.md) for verification results and the proposed v0.3.0 plan.
