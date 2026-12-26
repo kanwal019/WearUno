@@ -19,6 +19,9 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.wear.compose.material.*
+import kotlinx.coroutines.delay
+
+private const val RESULT_AWAKE_MS = 5_000L
 
 private val ink = Color(0xff10121a)
 private val mint = wheelColors.first()
@@ -42,8 +45,24 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
     var angle by rememberSaveable { mutableDoubleStateOf(-180.0 / count) }
     var spinning by remember { mutableStateOf(false) }
     var winner by rememberSaveable { mutableIntStateOf(0) }
+    var holdingResult by remember { mutableStateOf(false) }
     val view = LocalView.current
     BackHandler(editing) { editing = false }
+    if (spinning || holdingResult) {
+        // The visible window owns this request. Wear OS handles idle time otherwise.
+        DisposableEffect(view) {
+            val previous = view.keepScreenOn
+            view.keepScreenOn = true
+            onDispose { view.keepScreenOn = previous }
+        }
+    }
+    if (holdingResult) {
+        // Replay or opening the editor removes this effect and cancels its timer.
+        LaunchedEffect(Unit) {
+            delay(RESULT_AWAKE_MS)
+            holdingResult = false
+        }
+    }
     LaunchedEffect(spinning) {
         if (!spinning) return@LaunchedEffect
         val start = angle
@@ -64,6 +83,7 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
         } while (t < 1)
         angle = angle.mod(360.0)
         winner = Wheel.sector(angle, count)
+        holdingResult = true
         spinning = false
         view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
     }
@@ -94,8 +114,8 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
         } else {
             Dial(count, winner, spinning) { angle }
             WheelControls(d, count, winner, spinning,
-                onSpin = { winner = 0; spinning = true },
-                onEdit = { editing = true })
+                onSpin = { holdingResult = false; winner = 0; spinning = true },
+                onEdit = { holdingResult = false; editing = true })
         }
     }
 }
