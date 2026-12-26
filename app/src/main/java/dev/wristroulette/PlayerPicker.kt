@@ -31,7 +31,8 @@ internal fun PlayerPicker(
     diameter: Dp,
     count: Int,
     onStep: (Int) -> Unit,
-    onDone: () -> Unit
+    onDone: () -> Unit,
+    onHistory: () -> Unit
 ) {
     val density = LocalDensity.current
     fun scaled(fraction: Float) = with(density) { (diameter * fraction).toSp() }
@@ -80,15 +81,26 @@ internal fun PlayerPicker(
                 onStep(1)
             }
         }
-        Box(
-            Modifier.offset(y = diameter * .27f)
-                .size(diameter * .44f, buttonSize)
-                .clip(CircleShape)
-                .background(mint)
-                .clickable(role = Role.Button, onClick = onDone),
-            contentAlignment = Alignment.Center
+        Row(
+            Modifier.offset(y = diameter * .25f),
+            horizontalArrangement = Arrangement.spacedBy(diameter * .035f)
         ) {
-            Text("OK", fontSize = scaled(.09f), fontWeight = FontWeight.Black, color = Color.Black)
+            Button(
+                onClick = onHistory,
+                modifier = Modifier.size(buttonSize).semantics { contentDescription = "Spin history" },
+                colors = ButtonDefaults.buttonColors(backgroundColor = charcoal)
+            ) {
+                HistoryIcon(Modifier.size(buttonSize * .54f))
+            }
+            Box(
+                Modifier.size(diameter * .35f, buttonSize)
+                    .clip(CircleShape)
+                    .background(mint)
+                    .clickable(role = Role.Button, onClick = onDone),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("OK", fontSize = scaled(.09f), fontWeight = FontWeight.Black, color = Color.Black)
+            }
         }
     }
 }

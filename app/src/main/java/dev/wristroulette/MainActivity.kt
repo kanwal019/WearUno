@@ -9,6 +9,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
@@ -16,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
@@ -44,12 +46,20 @@ class MainActivity : ComponentActivity() {
 private fun Game(initial: Int, save: (Int) -> Unit) {
     var count by rememberSaveable { mutableIntStateOf(initial) }
     var editing by rememberSaveable { mutableStateOf(false) }
+    var showingHistory by rememberSaveable { mutableStateOf(false) }
+    var history by rememberSaveable { mutableStateOf(emptyList<Int>()) }
     var angle by rememberSaveable { mutableDoubleStateOf(-180.0 / count) }
     var spinning by remember { mutableStateOf(false) }
     var winner by rememberSaveable { mutableIntStateOf(0) }
     var holdingResult by remember { mutableStateOf(false) }
     val view = LocalView.current
-    BackHandler(editing) { editing = false }
+    val openHistory = {
+        holdingResult = false
+        showingHistory = true
+    }
+    BackHandler(editing || showingHistory) {
+        if (showingHistory) showingHistory = false else editing = false
+    }
     if (spinning || holdingResult) {
         // The visible window owns this request. Wear OS handles idle time otherwise.
         DisposableEffect(view) {
@@ -85,13 +95,16 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
         } while (t < 1)
         angle = angle.mod(360.0)
         winner = Wheel.sector(angle, count)
+        history = recordSpin(history, winner)
         holdingResult = true
         spinning = false
         view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         val d = minOf(maxWidth, maxHeight)
-        if (editing) {
+        if (showingHistory) {
+            HistoryScreen(d, history) { showingHistory = false }
+        } else if (editing) {
             PlayerPicker(
                 diameter = d,
                 count = count,
@@ -100,11 +113,13 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
                     if (next in playerRange) {
                         count = next
                         save(next)
+                        history = emptyList()
                         winner = 0
                         angle = -180.0 / next
                     }
                 },
-                onDone = { editing = false }
+                onDone = { editing = false },
+                onHistory = openHistory
             )
         } else {
             // Only a fresh result gets a timeline. Replay cancels it immediately.
@@ -115,10 +130,22 @@ private fun Game(initial: Int, save: (Int) -> Unit) {
                 }
                 clock.asState()
             } else null
-            Dial(count, winner, spinning, celebration) { angle }
-            WheelControls(d, count, winner, spinning, celebration,
-                onSpin = { holdingResult = false; winner = 0; spinning = true },
-                onEdit = { holdingResult = false; editing = true })
+            Box(
+                Modifier.fillMaxSize().pointerInput(spinning) {
+                    if (spinning) return@pointerInput
+                    var travel = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { travel = 0f },
+                        onDragEnd = { if (travel < -size.height * .14f) openHistory() }
+                    ) { _, delta -> travel += delta }
+                },
+                contentAlignment = Alignment.Center
+            ) {
+                Dial(count, winner, spinning, celebration) { angle }
+                WheelControls(d, count, winner, spinning, celebration,
+                    onSpin = { holdingResult = false; winner = 0; spinning = true },
+                    onEdit = { holdingResult = false; editing = true })
+            }
         }
     }
 }
