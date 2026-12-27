@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -36,12 +37,13 @@ internal fun HapticsScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Box(Modifier.height(diameter * .21f), contentAlignment = Alignment.Center) {
-            Text("HAPTICS", color = mint, fontSize = labelSize, fontWeight = FontWeight.Black)
+            Text(stringResource(R.string.haptics_title), color = mint,
+                fontSize = labelSize, fontWeight = FontWeight.Black)
         }
-        HapticToggle(diameter, labelSize, "Spin ticks", settings.ticks) {
+        HapticToggle(diameter, labelSize, stringResource(R.string.haptics_spin_ticks), settings.ticks) {
             onChange(settings.copy(ticks = it))
         }
-        HapticToggle(diameter, labelSize, "Winner", settings.winner) {
+        HapticToggle(diameter, labelSize, stringResource(R.string.haptics_winner), settings.winner) {
             onChange(settings.copy(winner = it))
         }
         Box(
@@ -50,7 +52,8 @@ internal fun HapticsScreen(
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
-            Text("Back", color = Color.Black, fontSize = labelSize, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.back), color = Color.Black,
+                fontSize = labelSize, fontWeight = FontWeight.Bold)
         }
     }
 }
