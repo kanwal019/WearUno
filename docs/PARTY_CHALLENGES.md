@@ -66,7 +66,7 @@ This shortened example shows one category and one prompt.
 
 ## Future mobile and cloud options
 
-A mobile app can bundle the same pack and use the same validation examples. The watch must remain playable without a phone, account or network, including on first launch.
+The [roadmap](ROADMAP.md) introduces standalone Android phone play in v0.6.0, custom packs in v0.7.0 and optional device transfers in v0.8.0. Both apps will bundle the same default pack and share validation examples. The watch must remain playable without a phone, account or network, including on first launch.
 
 For v0.3.0, ship content updates with the APK. If packs need independent releases later, consider hosting static JSON on Amazon S3 with optional CloudFront delivery. Download between games, validate before replacing the local copy and keep the bundled pack as a fallback. No AWS SDK or background sync is planned for the watch in v0.3.0.
 

@@ -1,5 +1,13 @@
 # Wrist Roulette handoff
 
+## Current work · v0.2.x Stability and Quality
+
+Start with [#13](https://github.com/kanwal019/wrist-roulette/issues/13). Reproduce activity recreation during a spin and check that recovery produces a single result and history entry. Then address player count confirmation and history in #14 and #15. See the [active milestone](https://github.com/kanwal019/wrist-roulette/milestone/1) for accessibility and build tasks.
+
+Before the next release, update the signed v0.2.0 installation in place and verify that the player count and both haptic preferences survive. Report emulator results separately from the Galaxy Watch Ultra regression check.
+
+The [product roadmap](docs/ROADMAP.md) covers the standalone Android app and optional synchronization through v1.0.0. Keep shared rules independent of UI and device APIs. Defer AWS and .NET until a feature needs a service.
+
 ## v0.2.0 signed off · 2026-12-26
 
 [v0.2.0](https://github.com/kanwal019/wrist-roulette/tree/v0.2.0) at `890373f` is the baseline for Spin the Wheel. The owner approved the experience on a Galaxy Watch Ultra. See the [changelog](CHANGELOG.md) for the redesigned wheel, player picker, screen wake behavior, history and haptics.
@@ -21,4 +29,3 @@ The owner approved the [original mockup](docs/mockups/party-challenges-v1.png) a
 
 1. Define the [shared challenge pack](docs/PARTY_CHALLENGES.md#shared-challenge-pack), write the prompts and validate the pack before bundling it with Gradle. Include the [applicable notices](README.md#licensing) in the APK. Put new proprietary artwork in `branding/` or explicitly reference its terms alongside the asset.
 2. Test the pure Kotlin selection logic independently of Compose and wheel math. Integrate the [watch flow](docs/PARTY_CHALLENGES.md#proposed-watch-flow), then check the longest prompts and touch targets on small and large round screens. Continue collecting feedback from v0.2.0 players.
-3. Before the next release, update the signed v0.2.0 installation in place and verify that the player count and both haptic preferences survive.
