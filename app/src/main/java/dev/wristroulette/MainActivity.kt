@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
@@ -196,18 +198,20 @@ private fun WheelControls(
         Column(
             Modifier.size(diameter * .52f, diameter * .27f)
                 .clickable(enabled = !spinning, role = Role.Button,
-                    onClickLabel = "Spin wheel", onClick = onSpin),
+                    onClickLabel = stringResource(R.string.spin_action), onClick = onSpin),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             if (spinning) {
-                Row(Modifier.semantics { contentDescription = "Spinning" },
+                val spinningLabel = stringResource(R.string.spinning)
+                Row(Modifier.semantics { contentDescription = spinningLabel },
                     horizontalArrangement = Arrangement.spacedBy(diameter * .028f)) {
                     repeat(3) { Box(Modifier.size(diameter * .062f).background(mint, CircleShape)) }
                 }
             } else {
                 Text(
-                    if (winner > 0) "PLAYER $winner" else "WRIST",
+                    if (winner > 0) stringResource(R.string.wheel_winner, winner)
+                    else stringResource(R.string.wheel_title),
                     color = accent, fontSize = scaled(.065f), lineHeight = scaled(.072f),
                     fontWeight = FontWeight.Black, maxLines = 1,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
@@ -219,7 +223,7 @@ private fun WheelControls(
                 )
                 val size = scaled(if (winner > 0) .144f else .17f)
                 Text(
-                    if (winner > 0) "AGAIN" else "SPIN",
+                    stringResource(if (winner > 0) R.string.wheel_again else R.string.wheel_spin),
                     color = Color.White, fontSize = size, lineHeight = size,
                     fontWeight = FontWeight.Black, letterSpacing = (-.035).em, maxLines = 1
                 )
@@ -235,7 +239,8 @@ private fun WheelControls(
                     .clip(CircleShape).background(Color(0xff252528)),
                 contentAlignment = Alignment.Center
             ) {
-                Text("$count players", color = if (spinning) Color.Gray else Color.White,
+                Text(pluralStringResource(R.plurals.player_count, count, count),
+                    color = if (spinning) Color.Gray else Color.White,
                     fontSize = scaled(.054f), fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }

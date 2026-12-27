@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">Wrist Roulette</string>
+    <string name="back">Back</string>
+    <string name="ok">OK</string>
+
+    <!-- Short labels in the center of the wheel. -->
+    <string name="wheel_title">WRIST</string>
+    <string name="wheel_spin">SPIN</string>
+    <string name="wheel_again">AGAIN</string>
+    <string name="wheel_winner">PLAYER %1$d</string>
+    <string name="spin_action">Spin wheel</string>
+    <string name="spinning">Spinning</string>
+
+    <string name="players_title">PLAYERS</string>
+    <plurals name="player_count">
+        <item quantity="one">%1$d player</item>
+        <item quantity="other">%1$d players</item>
+    </plurals>
+    <string name="add_player">Add player</string>
+    <string name="remove_player">Remove player</string>
+    <string name="open_history">Spin history</string>
+    <string name="open_haptic_settings">Haptic settings</string>
+
+    <string name="history_title">HISTORY</string>
+    <string name="history_empty">No spins yet</string>
+    <string name="history_order">Newest first</string>
+    <string name="history_latest">Latest, player %1$d</string>
+    <!-- Spoken result. %1$d is the number of spins since this result, %2$d is the player. -->
+    <plurals name="history_result">
+        <item quantity="one">One spin ago, player %2$d</item>
+        <item quantity="other">%1$d spins ago, player %2$d</item>
+    </plurals>
+
+    <string name="haptics_title">HAPTICS</string>
+    <string name="haptics_spin_ticks">Spin ticks</string>
+    <string name="haptics_winner">Winner</string>
+</resources>

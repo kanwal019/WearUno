@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -35,6 +37,9 @@ internal fun PlayerPicker(
     val density = LocalDensity.current
     fun scaled(fraction: Float) = with(density) { (diameter * fraction).toSp() }
     val buttonSize = (diameter * .25f).coerceAtLeast(48.dp)
+    val playerCount = pluralStringResource(R.plurals.player_count, count, count)
+    val historyLabel = stringResource(R.string.open_history)
+    val settingsLabel = stringResource(R.string.open_haptic_settings)
     val mint = wheelColors.first()
 
     Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
@@ -56,7 +61,7 @@ internal fun PlayerPicker(
             }
         }
         Text(
-            "PLAYERS", modifier = Modifier.offset(y = diameter * -.255f),
+            stringResource(R.string.players_title), modifier = Modifier.offset(y = diameter * -.255f),
             fontSize = scaled(.078f), fontWeight = FontWeight.Black, color = mint
         )
         Row(
@@ -71,7 +76,7 @@ internal fun PlayerPicker(
                 "$count", color = Color.White, fontWeight = FontWeight.Black,
                 fontSize = scaled(.265f), lineHeight = scaled(.28f),
                 modifier = Modifier.clearAndSetSemantics {
-                    contentDescription = "$count players"
+                    contentDescription = playerCount
                     liveRegion = LiveRegionMode.Polite
                 }
             )
@@ -85,7 +90,7 @@ internal fun PlayerPicker(
         ) {
             Button(
                 onClick = onHistory,
-                modifier = Modifier.size(buttonSize).semantics { contentDescription = "Spin history" },
+                modifier = Modifier.size(buttonSize).semantics { contentDescription = historyLabel },
                 colors = ButtonDefaults.buttonColors(backgroundColor = charcoal)
             ) {
                 HistoryIcon(Modifier.size(buttonSize * .54f))
@@ -95,11 +100,12 @@ internal fun PlayerPicker(
                 modifier = Modifier.size(buttonSize),
                 colors = ButtonDefaults.buttonColors(backgroundColor = mint)
             ) {
-                Text("OK", fontSize = scaled(.09f), fontWeight = FontWeight.Black, color = Color.Black)
+                Text(stringResource(R.string.ok), fontSize = scaled(.09f),
+                    fontWeight = FontWeight.Black, color = Color.Black)
             }
             Button(
                 onClick = onSettings,
-                modifier = Modifier.size(buttonSize).semantics { contentDescription = "Haptic settings" },
+                modifier = Modifier.size(buttonSize).semantics { contentDescription = settingsLabel },
                 colors = ButtonDefaults.buttonColors(backgroundColor = charcoal)
             ) {
                 Canvas(Modifier.size(buttonSize * .52f)) {
@@ -119,11 +125,12 @@ internal fun PlayerPicker(
 
 @Composable
 private fun StepButton(diameter: Dp, increase: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val label = stringResource(if (increase) R.string.add_player else R.string.remove_player)
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.size(diameter).semantics {
-            contentDescription = if (increase) "Add player" else "Remove player"
+            contentDescription = label
         },
         colors = ButtonDefaults.buttonColors(backgroundColor = charcoal)
     ) {
