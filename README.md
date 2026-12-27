@@ -4,7 +4,7 @@ Wear OS · Android API 30+
 
 Wrist Roulette is an offline party game for **2–8 players** sharing one Wear OS watch. Designed for the round Galaxy Watch Ultra display, it picks a player with a spin of the wheel. No phone, account or network connection is needed to play.
 
-See the [Wrist Roulette wiki](https://github.com/kanwal019/wrist-roulette/wiki) for watch installation, troubleshooting and the project roadmap.
+See the [Wrist Roulette wiki](https://github.com/kanwal019/wrist-roulette/wiki) for watch installation and troubleshooting.
 
 ## How to play
 
@@ -115,10 +115,6 @@ Only if the **exact** `dev.wristroulette` package shows `DEBUGGABLE` and you kno
 ## Latest milestone · v0.2.0
 
 The project owner signed off on the [v0.2.0 changes](CHANGELOG.md) after playing the signed build on a Galaxy Watch Ultra. See the [handoff](HANDOFF.md) for verification results.
-
-## Planned for v0.3.0
-
-[Party Challenges](docs/PARTY_CHALLENGES.md) will add optional prompts after each spin. Classic mode will keep the current wheel. The watch will ship with a [shared challenge pack](docs/PARTY_CHALLENGES.md#shared-challenge-pack) so players can start offline and a future mobile app can use the same content.
 
 ## Contributing
 
