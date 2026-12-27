@@ -36,7 +36,12 @@ Run the test and debug build tasks from the repository root.
 sh ./gradlew testDebugUnitTest assembleDebug
 ```
 
-The debug APK, Android’s installable app package, is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK, Android’s installable app package, is written to `app/build/outputs/apk/debug/app-debug.apk`. Both variants can run on the same watch. Each has its own player count, haptic preferences and spin history.
+
+| Build | Launcher name | Application ID |
+|---|---|---|
+| Debug | Wrist Roulette Dev | `dev.wristroulette.debug` |
+| Release | Wrist Roulette | `dev.wristroulette` |
 
 To try the game in Android Studio, select a round Wear OS emulator and run the **app** configuration.
 
@@ -74,17 +79,31 @@ $watch = Read-Host 'Enter IP:port from Wireless debugging'
 & $adb devices
 ```
 
-Once the watch appears as `device`, install the signed APK. This example assumes you saved the v0.2.0 APK in Downloads. The `-s` option targets that watch even when an emulator is running.
+Once the watch appears as `device`, run either or both install commands. The release example assumes you saved the v0.2.0 APK in Downloads. The `-s` option targets that watch even when an emulator is running.
 
 ```powershell
+# Signed release
 $apk = "$env:USERPROFILE\Downloads\WristRoulette-v0.2.0.apk"
 & $adb -s $watch install -r $apk
+
+# Local debug build (Wrist Roulette Dev)
+& $adb -s $watch install -r .\app\build\outputs\apk\debug\app-debug.apk
+
+& $adb -s $watch shell pm list packages dev.wristroulette
 & $adb disconnect $watch
 ```
 
-After `Success`, turn off wireless debugging and ADB debugging, then open **Wrist Roulette** from the watch’s app drawer.
+After `Success`, turn off wireless debugging and ADB debugging, then open the desired variant from the watch’s app drawer. For updates, use the same application ID and signing key with `install -r` to retain that variant’s data.
 
-For updates, reconnect and repeat the install command with the new APK. Pair again only if needed. The `-r` option keeps app data when the signing key matches. If a debug build is already installed with a different key, uninstall it from the watch first. This clears the saved player count.
+### One-time migration from an old debug build
+
+Older debug builds used the release ID. You can install **Wrist Roulette Dev** immediately. Its settings start fresh. If a signed release fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, check the old installation while connected.
+
+```powershell
+& $adb -s $watch shell dumpsys package dev.wristroulette | Select-String 'Package \[|flags=|versionName='
+```
+
+Only if the **exact** `dev.wristroulette` package shows `DEBUGGABLE` and you know it is an old debug build, uninstall that old copy from the watch and retry the signed release. Uninstalling erases that copy’s data. **Keep an existing signed release installed.** If its key differs, obtain an update signed with the original key.
 
 ## How it works
 
