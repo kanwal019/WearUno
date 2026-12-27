@@ -101,7 +101,7 @@ The project owner signed off on the [v0.2.0 changes](CHANGELOG.md) after playing
 
 ## Contributing
 
-Development is by invitation. See the [contribution policy](CONTRIBUTING.md) for who can submit issues and pull requests and how collaborators can get started.
+Everyone is welcome to report bugs and suggest features through issues. Pull requests are limited to invited collaborators. See the [contribution policy](CONTRIBUTING.md) for details.
 
 ## Licensing
 
