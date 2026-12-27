@@ -1,6 +1,6 @@
 # Contributing to Wrist Roulette
 
-Anyone can [open an issue](https://github.com/kanwal019/WearUno/issues/new) to report a bug or suggest a feature. Please check for an existing issue first. For bugs, include the watch model, app version, steps to reproduce, expected result and what happened.
+Anyone can [open an issue](https://github.com/kanwal019/wrist-roulette/issues/new) to report a bug or suggest a feature. Please check for an existing issue first. For bugs, include the watch model, app version, steps to reproduce, expected result and what happened.
 
 Code contributions are by invitation. Only the repository owner and invited collaborators can open pull requests.
 
