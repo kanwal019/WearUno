@@ -9,6 +9,29 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SpinStateTest {
+    @Test fun previewStopsAtBothPlayerLimits() {
+        assertEquals(2, previewCount(2, -1))
+        assertEquals(8, previewCount(8, 1))
+        assertEquals(3, previewCount(2, 1))
+        assertEquals(7, previewCount(8, -1))
+    }
+
+    @Test fun cancelledPreviewAndUnchangedConfirmationKeepResults() {
+        val game = SpinState(6, history = listOf(4, 2)).start(0L, Random(42)).finish(SPIN_MS)
+        val preview = previewCount(game.count, 1)
+        assertEquals(7, preview)
+        assertEquals(6, game.count)
+        assertEquals(listOf(game.winner, 4, 2), game.history)
+        assertSame(game, game.confirmCount(previewCount(preview, -1)))
+    }
+
+    @Test fun changedConfirmationResetsResultsOnce() {
+        val game = SpinState(6).start(0L, Random(42)).finish(SPIN_MS)
+        val updated = game.confirmCount(7)
+        assertEquals(SpinState(7), updated)
+        assertSame(updated, updated.confirmCount(7))
+    }
+
     private fun recreate(state: SpinState): SpinState {
         val bytes = ByteArrayOutputStream()
         ObjectOutputStream(bytes).use { it.writeObject(state) }
