@@ -192,8 +192,6 @@ private fun WheelControls(
 ) {
     val accent = if (winner > 0) wheelColors[winner - 1] else mint
     // Keep the labels within the circular hub, even on smaller screens.
-    val density = LocalDensity.current
-    fun scaled(fraction: Float) = with(density) { (diameter * fraction).toSp() }
 
     Column(
         modifier = Modifier.offset(y = diameter * .026f),
@@ -216,7 +214,8 @@ private fun WheelControls(
                 Text(
                     if (winner > 0) stringResource(R.string.wheel_winner, winner)
                     else stringResource(R.string.wheel_title),
-                    color = accent, fontSize = scaled(.065f), lineHeight = scaled(.072f),
+                    color = accent, fontSize = diameter.labelSize(.061f, .076f),
+                    lineHeight = diameter.labelSize(.068f, .082f),
                     fontWeight = FontWeight.Black, maxLines = 1,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                         .graphicsLayer {
@@ -225,7 +224,8 @@ private fun WheelControls(
                             scaleY = scale
                         }
                 )
-                val size = scaled(if (winner > 0) .144f else .17f)
+                val size = if (winner > 0) diameter.labelSize(.13f, .15f)
+                    else diameter.labelSize(.15f, .18f)
                 Text(
                     stringResource(if (winner > 0) R.string.wheel_again else R.string.wheel_spin),
                     color = Color.White, fontSize = size, lineHeight = size,
@@ -239,14 +239,23 @@ private fun WheelControls(
             contentAlignment = Alignment.Center
         ) {
             Box(
-                Modifier.size(diameter * .34f, diameter * .112f)
+                Modifier.size(diameter * .37f, diameter * .12f)
                     .clip(CircleShape).background(Color(0xff252528)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(pluralStringResource(R.plurals.player_count, count, count),
                     color = if (spinning) Color.Gray else Color.White,
-                    fontSize = scaled(.054f), fontWeight = FontWeight.Bold, maxLines = 1)
+                    fontSize = diameter.labelSize(.051f, .063f), fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
+    }
+}
+
+// Start in sp so system font scaling applies. Cap only labels with fixed space.
+@Composable
+internal fun Dp.labelSize(fraction: Float, limit: Float? = null): TextUnit {
+    val preferred = (value * fraction).sp
+    return if (limit == null) preferred else with(LocalDensity.current) {
+        if (preferred.toDp() <= this@labelSize * limit) preferred else (this@labelSize * limit).toSp()
     }
 }

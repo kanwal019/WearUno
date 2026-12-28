@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
@@ -33,8 +32,6 @@ internal fun PlayerPicker(
     onHistory: () -> Unit,
     onSettings: () -> Unit
 ) {
-    val density = LocalDensity.current
-    fun scaled(fraction: Float) = with(density) { (diameter * fraction).toSp() }
     val buttonSize = (diameter * .25f).coerceAtLeast(48.dp)
     val playerCount = pluralStringResource(R.plurals.player_count, count, count)
     val historyLabel = stringResource(R.string.open_history)
@@ -61,7 +58,7 @@ internal fun PlayerPicker(
         }
         Text(
             stringResource(R.string.players_title), modifier = Modifier.offset(y = diameter * -.255f),
-            fontSize = scaled(.078f), fontWeight = FontWeight.Black, color = mint
+            fontSize = diameter.labelSize(.078f), fontWeight = FontWeight.Black, color = mint
         )
         Row(
             Modifier.width(diameter * .86f).offset(y = diameter * -.025f),
@@ -73,7 +70,7 @@ internal fun PlayerPicker(
             }
             Text(
                 "$count", color = Color.White, fontWeight = FontWeight.Black,
-                fontSize = scaled(.265f), lineHeight = scaled(.28f),
+                fontSize = diameter.labelSize(.265f, .32f), lineHeight = diameter.labelSize(.28f, .34f),
                 modifier = Modifier.clearAndSetSemantics {
                     contentDescription = playerCount
                     liveRegion = LiveRegionMode.Polite
@@ -99,7 +96,7 @@ internal fun PlayerPicker(
                 modifier = Modifier.size(buttonSize),
                 colors = ButtonDefaults.buttonColors(backgroundColor = mint)
             ) {
-                Text(stringResource(R.string.ok), fontSize = scaled(.09f),
+                Text(stringResource(R.string.ok), fontSize = diameter.labelSize(.09f, .116f),
                     fontWeight = FontWeight.Black, color = Color.Black)
             }
             Button(
