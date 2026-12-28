@@ -1,6 +1,7 @@
 package dev.wristroulette
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -27,8 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.wear.compose.material.*
 import kotlinx.coroutines.delay
-
-private const val RESULT_AWAKE_MS = 5_000L
 
 private val mint = wheelColors.first()
 private enum class Panel { HISTORY, HAPTICS }
@@ -67,23 +66,26 @@ private fun Game(
     haptics: HapticSettings,
     onHapticsChange: (HapticSettings) -> Unit
 ) {
-    var count by rememberSaveable { mutableIntStateOf(initial) }
+    var game by rememberSaveable { mutableStateOf(SpinState(initial)) }
+    val count = game.count
     var editing by rememberSaveable { mutableStateOf(false) }
     var panel by rememberSaveable { mutableStateOf<Panel?>(null) }
-    var history by rememberSaveable { mutableStateOf(emptyList<Int>()) }
-    var angle by rememberSaveable { mutableDoubleStateOf(-180.0 / count) }
-    var spinning by remember { mutableStateOf(false) }
-    var winner by rememberSaveable { mutableIntStateOf(0) }
-    var holdingResult by remember { mutableStateOf(false) }
+    val spin = game.pending
+    val spinning = spin != null
+    val winner = game.winner
+    val resultAt = game.resultAt
+    var angle by remember(spin, game.angle) {
+        mutableDoubleStateOf(spin?.angleAt(SystemClock.elapsedRealtime()) ?: game.angle)
+    }
     val view = LocalView.current
     val openHistory = {
-        holdingResult = false
+        game = game.copy(resultAt = null)
         panel = Panel.HISTORY
     }
     BackHandler(editing || panel != null) {
         if (panel != null) panel = null else editing = false
     }
-    if (spinning || holdingResult) {
+    if (spinning || resultAt != null) {
         // The visible window owns this request. Wear OS handles idle time otherwise.
         DisposableEffect(view) {
             val previous = view.keepScreenOn
@@ -91,42 +93,37 @@ private fun Game(
             onDispose { view.keepScreenOn = previous }
         }
     }
-    if (holdingResult) {
-        // Replay or opening the editor removes this effect and cancels its timer.
-        LaunchedEffect(Unit) {
-            delay(RESULT_AWAKE_MS)
-            holdingResult = false
+    if (resultAt != null) {
+        LaunchedEffect(resultAt) {
+            delay(resultAt + RESULT_AWAKE_MS - SystemClock.elapsedRealtime())
+            game = game.copy(resultAt = null)
         }
     }
-    LaunchedEffect(spinning) {
-        if (!spinning) return@LaunchedEffect
-        val start = angle
-        val distance = Wheel.travel(start, count)
-        val epoch = withFrameNanos { it }
-        var lastTick = epoch
-        var previous = Wheel.sector(start, count)
-        do {
-            val now = withFrameNanos { it }
-            val t = (now - epoch) / 3_600_000_000.0
-            angle = start + distance * Wheel.progress(t)
+    LaunchedEffect(spin) {
+        if (spin == null) return@LaunchedEffect
+        var lastTick = SystemClock.elapsedRealtime()
+        var previous = Wheel.sector(angle, count)
+        while (true) {
+            val now = withFrameMillis { SystemClock.elapsedRealtime() }
+            val updated = game.finish(now)
+            if (updated.pending == null) {
+                game = updated
+                if (haptics.winner) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                break
+            }
+            angle = spin.angleAt(now)
             val next = Wheel.sector(angle, count)
-            if (haptics.ticks && next != previous && now - lastTick > 75_000_000) {
+            if (haptics.ticks && next != previous && now - lastTick > 75) {
                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 lastTick = now
             }
             previous = next
-        } while (t < 1)
-        angle = angle.mod(360.0)
-        winner = Wheel.sector(angle, count)
-        history = recordSpin(history, winner)
-        holdingResult = true
-        spinning = false
-        if (haptics.winner) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        }
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         val d = minOf(maxWidth, maxHeight)
         if (panel == Panel.HISTORY) {
-            HistoryScreen(d, history) { panel = null }
+            HistoryScreen(d, game.history) { panel = null }
         } else if (panel == Panel.HAPTICS) {
             HapticsScreen(d, haptics, onHapticsChange) { panel = null }
         } else if (editing) {
@@ -136,11 +133,8 @@ private fun Game(
                 onStep = { step ->
                     val next = count + step
                     if (next in playerRange) {
-                        count = next
+                        game = SpinState(next)
                         save(next)
-                        history = emptyList()
-                        winner = 0
-                        angle = -180.0 / next
                     }
                 },
                 onDone = { editing = false },
@@ -149,10 +143,14 @@ private fun Game(
             )
         } else {
             // Only a fresh result gets a timeline. Replay cancels it immediately.
-            val celebration = if (holdingResult) {
-                val clock = remember { Animatable(0f) }
+            val celebration = if (resultAt != null) {
+                val clock = remember(resultAt) {
+                    val elapsed = SystemClock.elapsedRealtime() - resultAt
+                    Animatable((elapsed / 1_200f).coerceIn(0f, 1f))
+                }
                 LaunchedEffect(clock) {
-                    clock.animateTo(1f, tween(1_200, easing = LinearEasing))
+                    val remaining = ((1f - clock.value) * 1_200).toInt()
+                    if (remaining > 0) clock.animateTo(1f, tween(remaining, easing = LinearEasing))
                 }
                 clock.asState()
             } else null
@@ -169,8 +167,8 @@ private fun Game(
             ) {
                 Dial(count, winner, spinning, celebration) { angle }
                 WheelControls(d, count, winner, spinning, celebration,
-                    onSpin = { holdingResult = false; winner = 0; spinning = true },
-                    onEdit = { holdingResult = false; editing = true })
+                    onSpin = { game = game.start(SystemClock.elapsedRealtime()) },
+                    onEdit = { game = game.copy(resultAt = null); editing = true })
             }
         }
     }
