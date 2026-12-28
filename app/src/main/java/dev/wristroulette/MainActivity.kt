@@ -68,7 +68,7 @@ private fun Game(
 ) {
     var game by rememberSaveable { mutableStateOf(SpinState(initial)) }
     val count = game.count
-    var editing by rememberSaveable { mutableStateOf(false) }
+    var draftCount by rememberSaveable { mutableStateOf<Int?>(null) }
     var panel by rememberSaveable { mutableStateOf<Panel?>(null) }
     val spin = game.pending
     val spinning = spin != null
@@ -82,8 +82,8 @@ private fun Game(
         game = game.copy(resultAt = null)
         panel = Panel.HISTORY
     }
-    BackHandler(editing || panel != null) {
-        if (panel != null) panel = null else editing = false
+    BackHandler(draftCount != null || panel != null) {
+        if (panel != null) panel = null else draftCount = null
     }
     if (spinning || resultAt != null) {
         // The visible window owns this request. Wear OS handles idle time otherwise.
@@ -126,18 +126,21 @@ private fun Game(
             HistoryScreen(d, game.history) { panel = null }
         } else if (panel == Panel.HAPTICS) {
             HapticsScreen(d, haptics, onHapticsChange) { panel = null }
-        } else if (editing) {
+        } else if (draftCount != null) {
             PlayerPicker(
                 diameter = d,
-                count = count,
+                count = draftCount ?: count,
                 onStep = { step ->
-                    val next = count + step
-                    if (next in playerRange) {
-                        game = SpinState(next)
-                        save(next)
-                    }
+                    draftCount?.let { draftCount = previewCount(it, step) }
                 },
-                onDone = { editing = false },
+                onDone = {
+                    val confirmed = game.confirmCount(draftCount ?: count)
+                    if (confirmed.count != game.count) {
+                        game = confirmed
+                        save(confirmed.count)
+                    }
+                    draftCount = null
+                },
                 onHistory = openHistory,
                 onSettings = { panel = Panel.HAPTICS }
             )
@@ -168,7 +171,10 @@ private fun Game(
                 Dial(count, winner, spinning, celebration) { angle }
                 WheelControls(d, count, winner, spinning, celebration,
                     onSpin = { game = game.start(SystemClock.elapsedRealtime()) },
-                    onEdit = { game = game.copy(resultAt = null); editing = true })
+                    onEdit = {
+                        game = game.copy(resultAt = null)
+                        draftCount = game.count
+                    })
             }
         }
     }

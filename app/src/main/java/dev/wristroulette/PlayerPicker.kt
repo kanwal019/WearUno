@@ -22,7 +22,6 @@ import androidx.wear.compose.material.Button
 import androidx.wear.compose.material.ButtonDefaults
 import androidx.wear.compose.material.Text
 
-internal val playerRange = 2..8
 private val charcoal = Color(0xff252528)
 
 @Composable
