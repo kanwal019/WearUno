@@ -55,7 +55,7 @@ After the first release (`v0.1.0`), use `fix:` for patches, `feat:` for minor ve
 
 ## Create a signed APK locally
 
-1. Local builds default to 0.1.0 (code 1). For an update, prefer the automated signed draft. To reproduce a tagged version in Android Studio, set `releaseVersion` and `releaseCode` in your local Gradle user properties to the values from the release run, then remove those overrides after building.
+1. Local builds use the highest stable version tag reachable from HEAD and count those tags for the version code. For example, five releases through `v0.2.3` give `0.2.3-dev-debug` (code 5) for debug and `0.2.3-dev` for release. Archives and checkouts without reachable tags use `0.0.0-dev` (code 1) with the same debug suffix. For an update, prefer the automated signed draft. To reproduce a tagged release in Android Studio, set `releaseVersion` and `releaseCode` in your local Gradle user properties to the values from the release run, then remove those overrides after building.
 2. In Android Studio, choose **Build → Generate Signed App Bundle or APK → APK** and select the **app** module.
 3. Select the existing release keystore and key alias. Create a key only for the first release. Back up the keystore and credentials securely outside the repository. Updates require the same signing key.
 4. Choose **release** and finish the build. With the default output location, share only `app/release/app-release.apk`. Git ignores the generated output.
