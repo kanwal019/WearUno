@@ -44,7 +44,17 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+// Lint resolves a separate classpath and needs the Android variant of Lifecycle.
+configurations.matching { it.name.endsWith('LintChecksClasspath') }.configureEach {
+    attributes.attribute(org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.attribute,
+        org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.androidJvm)
+}
+
 dependencies {
+    constraints {
+        // Wear Compose 1.4.0 requests 2.7.0, whose checks use an obsolete Kotlin API.
+        implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.10.0'
+    }
     implementation 'androidx.activity:activity-compose:1.9.3'
     implementation 'androidx.compose.foundation:foundation:1.7.5'
     implementation 'androidx.wear.compose:compose-material:1.4.0'
