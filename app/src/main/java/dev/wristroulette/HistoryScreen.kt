@@ -14,7 +14,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,22 +44,20 @@ internal fun HistoryIcon(modifier: Modifier) {
 
 @Composable
 internal fun HistoryScreen(diameter: Dp, history: List<Int>, onBack: () -> Unit) {
-    val density = LocalDensity.current
-    fun scaled(fraction: Float) = with(density) { (diameter * fraction).toSp() }
     val mint = wheelColors.first()
     Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
         Text(stringResource(R.string.history_title), modifier = Modifier.offset(y = diameter * -.332f),
-            color = mint, fontWeight = FontWeight.Black, fontSize = scaled(.08f))
+            color = mint, fontWeight = FontWeight.Black, fontSize = diameter.labelSize(.08f, .1f))
         if (history.isEmpty()) {
             Column(Modifier.offset(y = diameter * -.04f), horizontalAlignment = Alignment.CenterHorizontally) {
                 HistoryIcon(Modifier.size(diameter * .18f))
                 Spacer(Modifier.height(diameter * .04f))
                 Text(stringResource(R.string.history_empty), color = Color.White,
-                    fontWeight = FontWeight.Bold, fontSize = scaled(.083f))
+                    fontWeight = FontWeight.Bold, fontSize = diameter.labelSize(.083f))
             }
         } else {
             Text(stringResource(R.string.history_order), modifier = Modifier.offset(y = diameter * -.24f),
-                color = Color.LightGray, fontSize = scaled(.062f))
+                color = Color.LightGray, fontSize = diameter.labelSize(.062f, .078f))
             Column(
                 Modifier.offset(y = diameter * -.02f),
                 verticalArrangement = Arrangement.spacedBy(diameter * .02f)
@@ -80,7 +77,7 @@ internal fun HistoryScreen(diameter: Dp, history: List<Int>, onBack: () -> Unit)
                                         pluralStringResource(R.plurals.history_result, index, index, player)
                                     }
                                     Text("$player", color = Color.Black, fontWeight = FontWeight.Black,
-                                        fontSize = scaled(.092f), modifier = Modifier.clearAndSetSemantics {
+                                        fontSize = diameter.labelSize(.092f, .124f), modifier = Modifier.clearAndSetSemantics {
                                             contentDescription = result
                                         })
                                 }
@@ -97,7 +94,7 @@ internal fun HistoryScreen(diameter: Dp, history: List<Int>, onBack: () -> Unit)
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
-            Text(stringResource(R.string.back), fontSize = scaled(.079f),
+            Text(stringResource(R.string.back), fontSize = diameter.labelSize(.079f),
                 fontWeight = FontWeight.Bold, color = Color.Black)
         }
     }
