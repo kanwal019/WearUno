@@ -4,6 +4,24 @@ plugins {
     id 'org.jetbrains.kotlin.android' version '2.5.0' apply false
     id 'org.jetbrains.kotlin.plugin.compose' version '2.5.0'
 }
+// Match release.py's stable tag format and one-based release count.
+def releaseVersion = providers.gradleProperty('releaseVersion')
+def releaseCode = providers.gradleProperty('releaseCode')
+def stableTags = []
+if ((!releaseVersion.present || !releaseCode.present) && rootProject.file('.git').exists()) {
+    def tags = providers.exec {
+        workingDir rootDir
+        commandLine 'git', 'tag', '--merged', 'HEAD', '--list', 'v*', '--sort=-version:refname'
+        ignoreExitValue = true
+    }
+    if (tags.result.get().exitValue == 0) {
+        stableTags = tags.standardOutput.asText.get().readLines().findAll {
+            it ==~ /v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)/
+        }
+    }
+}
+def baseline = stableTags ? stableTags.first().substring(1) : '0.0.0'
+
 android {
     namespace 'dev.wristroulette'
     compileSdk 35
@@ -11,12 +29,13 @@ android {
         applicationId 'dev.wristroulette'
         minSdk 30
         targetSdk 35
-        versionCode providers.gradleProperty('releaseCode').getOrElse('1').toInteger()
-        versionName providers.gradleProperty('releaseVersion').getOrElse('0.1.0')
+        versionCode releaseCode.getOrElse(Math.max(1, stableTags.size()).toString()).toInteger()
+        versionName releaseVersion.getOrElse("${baseline}-dev")
     }
     buildTypes {
         debug {
             applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
         }
     }
     buildFeatures { compose true }
