@@ -24,18 +24,18 @@ Tap the player count, then the gear. **Spin ticks** controls the vibrations as t
 
 Open the repository root in Android Studio. Set the Gradle JDK to **17** and install **Android SDK Platform 35** and **Android SDK Build-Tools 36.0.0** through SDK Manager. Use the bundled Gradle wrapper for the checked-out branch.
 
-Run the test and debug build tasks from the repository root.
+Run the challenge pack validator tests, app unit tests and debug build from the repository root.
 
 **Windows PowerShell**
 
 ```powershell
-.\gradlew.bat testDebugUnitTest assembleDebug
+.\gradlew.bat :buildSrc:test testDebugUnitTest assembleDebug
 ```
 
 **macOS or Linux**
 
 ```sh
-sh ./gradlew testDebugUnitTest assembleDebug
+sh ./gradlew :buildSrc:test testDebugUnitTest assembleDebug
 ```
 
 The debug APK, Android’s installable app package, is written to `app/build/outputs/apk/debug/app-debug.apk`. Both variants can run on the same watch. Each has its own player count, haptic preferences and spin history.
@@ -46,6 +46,14 @@ The debug APK, Android’s installable app package, is written to `app/build/out
 | Release | Wrist Roulette | `dev.wristroulette` |
 
 To try the game in Android Studio, select a round Wear OS emulator and run the **app** configuration.
+
+### Challenge pack validation
+
+The [v1 JSON schema](content/schemas/challenge-pack-v1.schema.json) defines the pack metadata, categories and prompts. Keep category and prompt IDs stable when editing text. Each prompt references a category by `categoryId` and uses the `casual` or `party` level.
+
+When `content/packs/party-essentials.en.json` is present, Gradle validates it before packaging either build. The English pack must contain seven categories with ten prompts per level in each category (140 total). Duplicate IDs, unknown categories, blank prompts and invalid counts stop the build.
+
+The APK includes the validated pack at `assets/packs/party-essentials.en.json` and its [license](content/packs/LICENSE) at `assets/packs/LICENSE`. Without the pack, the build succeeds and omits both files. The validator tests use temporary fixtures.
 
 ## GitHub Actions
 
