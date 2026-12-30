@@ -19,6 +19,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
@@ -31,6 +32,7 @@ import kotlinx.coroutines.delay
 
 private val mint = wheelColors.first()
 private enum class Panel { HISTORY, HAPTICS }
+private enum class PlayMode { CHOOSE, CATEGORIES, CLASSIC, PARTY }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,6 +69,10 @@ private fun Game(
     onHapticsChange: (HapticSettings) -> Unit
 ) {
     var game by rememberSaveable { mutableStateOf(SpinState(initial)) }
+    var mode by rememberSaveable { mutableStateOf(PlayMode.CHOOSE) }
+    var selection by rememberSaveable { mutableStateOf(PartySelection()) }
+    val context = LocalContext.current
+    val pack by remember(context) { lazy { ChallengePack.read(context.assets.open(ChallengePack.ASSET)) } }
     val count = game.count
     var draftCount by rememberSaveable { mutableStateOf<Int?>(null) }
     var panel by rememberSaveable { mutableStateOf<Panel?>(null) }
@@ -82,8 +88,15 @@ private fun Game(
         game = game.copy(resultAt = null)
         panel = Panel.HISTORY
     }
-    BackHandler(draftCount != null || panel != null) {
-        if (panel != null) panel = null else draftCount = null
+    BackHandler(mode != PlayMode.CHOOSE && !spinning) {
+        when {
+            panel != null -> panel = null
+            draftCount != null -> draftCount = null
+            else -> {
+                game = game.copy(resultAt = null)
+                mode = PlayMode.CHOOSE
+            }
+        }
     }
     if (spinning || resultAt != null) {
         // The visible window owns this request. Wear OS handles idle time otherwise.
@@ -122,7 +135,17 @@ private fun Game(
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         val d = minOf(maxWidth, maxHeight)
-        if (panel == Panel.HISTORY) {
+        if (mode == PlayMode.CHOOSE) {
+            PlayModePicker(d, onClassic = { mode = PlayMode.CLASSIC },
+                onParty = { mode = PlayMode.CATEGORIES })
+        } else if (mode == PlayMode.CATEGORIES) {
+            CategoryPicker(d, pack.categories, selection.level,
+                onLevel = { selection = selection.copy(level = it) },
+                onCategory = {
+                    selection = selection.copy(categoryId = it)
+                    mode = PlayMode.PARTY
+                })
+        } else if (panel == Panel.HISTORY) {
             HistoryScreen(d, game.history) { panel = null }
         } else if (panel == Panel.HAPTICS) {
             HapticsScreen(d, haptics, onHapticsChange) { panel = null }
@@ -169,7 +192,12 @@ private fun Game(
                 contentAlignment = Alignment.Center
             ) {
                 Dial(count, winner, spinning, celebration) { angle }
-                WheelControls(d, count, winner, spinning, celebration,
+                val party = if (mode == PlayMode.PARTY) {
+                    val category = selection.categoryId?.let { pack.categories.getValue(it) }
+                        ?: stringResource(R.string.surprise_me)
+                    stringResource(R.string.party_spin_action, levelLabel(selection.level), category)
+                } else null
+                WheelControls(d, count, winner, spinning, celebration, party,
                     onSpin = { game = game.start(SystemClock.elapsedRealtime()) },
                     onEdit = {
                         game = game.copy(resultAt = null)
@@ -187,6 +215,7 @@ private fun WheelControls(
     winner: Int,
     spinning: Boolean,
     celebration: State<Float>?,
+    partySpinLabel: String?,
     onSpin: () -> Unit,
     onEdit: () -> Unit
 ) {
@@ -200,7 +229,7 @@ private fun WheelControls(
         Column(
             Modifier.size(diameter * .52f, diameter * .27f)
                 .clickable(enabled = !spinning, role = Role.Button,
-                    onClickLabel = stringResource(R.string.spin_action), onClick = onSpin),
+                    onClickLabel = partySpinLabel ?: stringResource(R.string.spin_action), onClick = onSpin),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -213,7 +242,7 @@ private fun WheelControls(
             } else {
                 Text(
                     if (winner > 0) stringResource(R.string.wheel_winner, winner)
-                    else stringResource(R.string.wheel_title),
+                    else stringResource(if (partySpinLabel != null) R.string.wheel_party else R.string.wheel_title),
                     color = accent, fontSize = diameter.labelSize(.061f, .076f),
                     lineHeight = diameter.labelSize(.068f, .082f),
                     fontWeight = FontWeight.Black, maxLines = 1,
