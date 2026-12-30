@@ -5,10 +5,18 @@
 
     <!-- Short labels in the center of the wheel. -->
     <string name="wheel_title">WRIST</string>
+    <string name="wheel_party">PARTY</string>
+    <string name="play_mode">Play mode</string>
+    <string name="classic">Classic</string>
+    <string name="party">Party</string>
+    <string name="casual">Casual</string>
+    <string name="level">Level</string>
+    <string name="surprise_me">Surprise Me</string>
     <string name="wheel_spin">SPIN</string>
     <string name="wheel_again">AGAIN</string>
     <string name="wheel_winner">PLAYER %1$d</string>
     <string name="spin_action">Spin wheel</string>
+    <string name="party_spin_action">Spin wheel, %1$s, %2$s</string>
     <string name="spinning">Spinning</string>
 
     <string name="players_title">PLAYERS</string>
