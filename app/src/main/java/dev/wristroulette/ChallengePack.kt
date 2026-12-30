@@ -1,9 +1,15 @@
 package dev.wristroulette
 
 import java.io.InputStream
+import java.io.Serializable
 import org.json.JSONObject
 
 internal enum class ChallengeLevel { CASUAL, PARTY }
+
+internal data class PartySelection(
+    val level: ChallengeLevel = ChallengeLevel.CASUAL,
+    val categoryId: String? = null
+) : Serializable
 
 internal data class Challenge(
     val id: String,
