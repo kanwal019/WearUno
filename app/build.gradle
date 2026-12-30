@@ -51,7 +51,7 @@ androidComponents {
         def prepare = tasks.register("prepare${variant.name.capitalize()}ChallengePack", PrepareChallengePack) {
             schemaFile.set(rootProject.file('content/schemas/challenge-pack-v1.schema.json'))
             notice.set(rootProject.file('content/packs/LICENSE'))
-            pack.from(rootProject.fileTree('content/packs') { include 'party-essentials.en.json' })
+            packFile.set(rootProject.file('content/packs/party-essentials.en.json'))
         }
         variant.sources.assets.addGeneratedSourceDirectory(prepare, { it.assets })
     }

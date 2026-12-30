@@ -51,9 +51,9 @@ To try the game in Android Studio, select a round Wear OS emulator and run the *
 
 The [v1 JSON schema](content/schemas/challenge-pack-v1.schema.json) defines the pack metadata, categories and prompts. Keep category and prompt IDs stable when editing text. Each prompt references a category by `categoryId` and uses the `casual` or `party` level.
 
-When `content/packs/party-essentials.en.json` is present, Gradle validates it before packaging either build. The English pack must contain seven categories with ten prompts per level in each category (140 total). Duplicate IDs, unknown categories, blank prompts and invalid counts stop the build.
+Gradle validates the [English pack](content/packs/party-essentials.en.json) before packaging either build. It requires seven categories with ten prompts per level in each category (140 total). A missing pack, duplicate IDs, unknown categories, blank prompts or invalid counts stop the build.
 
-The APK includes the validated pack at `assets/packs/party-essentials.en.json` and its [license](content/packs/LICENSE) at `assets/packs/LICENSE`. Without the pack, the build succeeds and omits both files. The validator tests use temporary fixtures.
+The APK includes the validated pack at `assets/packs/party-essentials.en.json` and its [license](content/packs/LICENSE) at `assets/packs/LICENSE`. The validator tests use temporary fixtures.
 
 ## GitHub Actions
 
