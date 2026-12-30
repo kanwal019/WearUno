@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Wrist Roulette challenge pack v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "packId", "version", "language", "categories", "challenges"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "packId": { "$ref": "#/$defs/id" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$" },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "$ref": "#/$defs/nonblank" }
+        }
+      }
+    },
+    "challenges": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "categoryId", "level", "text"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "categoryId": { "$ref": "#/$defs/id" },
+          "level": { "enum": ["casual", "party"] },
+          "text": { "$ref": "#/$defs/nonblank" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "nonblank": { "type": "string", "pattern": "\\S" }
+  }
+}
