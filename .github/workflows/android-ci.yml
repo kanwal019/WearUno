@@ -35,7 +35,7 @@ jobs:
       - name: Test release versioning
         run: python3 -m unittest discover -s .github/scripts
       - name: Test, build and lint
-        run: sh ./gradlew testDebugUnitTest assembleDebug lintDebug --continue
+        run: sh ./gradlew :buildSrc:test testDebugUnitTest assembleDebug lintDebug --continue
       - name: Verify debug package and launcher name
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
