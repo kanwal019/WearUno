@@ -1,3 +1,5 @@
+import dev.wristroulette.pack.PrepareChallengePack
+
 plugins {
     id 'com.android.application' version '9.5.3'
     // Align AGP's built-in Kotlin with Compose without applying a second Android plugin.
@@ -44,6 +46,17 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def prepare = tasks.register("prepare${variant.name.capitalize()}ChallengePack", PrepareChallengePack) {
+            schemaFile.set(rootProject.file('content/schemas/challenge-pack-v1.schema.json'))
+            notice.set(rootProject.file('content/packs/LICENSE'))
+            pack.from(rootProject.fileTree('content/packs') { include 'party-essentials.en.json' })
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(prepare, { it.assets })
+    }
+}
+
 // Lint resolves a separate classpath and needs the Android variant of Lifecycle.
 configurations.matching { it.name.endsWith('LintChecksClasspath') }.configureEach {
     attributes.attribute(org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.attribute,
