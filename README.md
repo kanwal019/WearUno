@@ -53,7 +53,7 @@ The [v1 JSON schema](content/schemas/challenge-pack-v1.schema.json) defines the 
 
 Gradle validates the [English pack](content/packs/party-essentials.en.json) before packaging either build. It requires seven categories with ten prompts per level in each category (140 total). A missing pack, duplicate IDs, unknown categories, blank prompts or invalid counts stop the build.
 
-The APK includes the validated pack at `assets/packs/party-essentials.en.json` and its [license](content/packs/LICENSE) at `assets/packs/LICENSE`. The validator tests use temporary fixtures.
+The APK includes the validated pack at `assets/packs/party-essentials.en.json` and its [license](content/packs/LICENSE) at `assets/packs/LICENSE`. The validator tests use temporary fixtures. The Kotlin selector tests use the bundled pack.
 
 ## GitHub Actions
 
