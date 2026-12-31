@@ -9,6 +9,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SpinStateTest {
+    @Test fun restoredSpinUsesItsOriginalDurationAndRecordsOneMatchingResult() {
+        for (duration in SpinDuration.entries) {
+            val started = SpinState(8).start(100, Random(42), duration)
+            val deadline = 100 + duration.milliseconds
+            val restored = recreate(started.finish(100 + duration.milliseconds / 2))
+            assertSame(restored, restored.start(200, duration = SpinDuration.STANDARD))
+            assertSame(restored, restored.finish(deadline - 1))
+            val result = restored.finish(deadline)
+            assertEquals(started.finish(deadline), result)
+            assertEquals(Wheel.sector(result.angle, 8), result.winner)
+            assertEquals(listOf(result.winner), result.history)
+            assertEquals(1, result.completedSpins)
+            assertSame(result, result.finish(deadline + 1))
+        }
+    }
+
     @Test fun statisticsOutlastHistoryAndCountEachLandingOnce() {
         val initial = SpinState(2, rule = RoundRule.NO_REPEAT)
         var game = initial
