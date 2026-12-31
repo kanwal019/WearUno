@@ -4,7 +4,9 @@ Wear OS · Android API 30+
 
 Wrist Roulette is an offline party game for **2–8 players** sharing one Wear OS watch. Designed for the round Galaxy Watch Ultra display, it picks a player with a spin of the wheel. No phone, account or network connection is needed to play.
 
-See the [Wrist Roulette wiki](https://github.com/kanwal019/wrist-roulette/wiki) for watch installation and troubleshooting.
+[Install or update on a Wear OS watch](docs/WEAR_OS.md) · [Build from source](#build-and-run) · [Release workflow](docs/RELEASE.md)
+
+The bundled Party pack has 140 challenges across seven categories and two levels. Choose independent spins, elimination or no-repeat turns, then personalize the wheel and feedback from Settings.
 
 ## How to play
 
@@ -58,14 +60,14 @@ Run the challenge pack validator tests, app unit tests and debug build from the 
 sh ./gradlew :buildSrc:test testDebugUnitTest assembleDebug
 ```
 
-The debug APK, Android’s installable app package, is written to `app/build/outputs/apk/debug/app-debug.apk`. Both variants can run on the same watch. Each has its own player count, haptic preferences and spin history.
+The debug APK, Android’s installable app package, is written to `app/build/outputs/apk/debug/app-debug.apk`. Both variants can run on the same watch. Each has its own saved player count, themes, initials and feedback preferences.
 
 | Build | Launcher name | Application ID |
 |---|---|---|
 | Debug | Wrist Roulette Dev | `dev.wristroulette.debug` |
 | Release | Wrist Roulette | `dev.wristroulette` |
 
-To try the game in Android Studio, select a round Wear OS emulator and run the **app** configuration.
+For Android Studio, wireless ADB, signed APK updates and troubleshooting, see the [Wear OS deployment guide](docs/WEAR_OS.md).
 
 ### Challenge pack validation
 
@@ -84,7 +86,7 @@ Use a fresh debug install on a round Wear OS emulator. Enable airplane mode and 
 3. Switch to the **Party** level and choose **Cheers**. Spin again, then use **Skip** to cycle through all ten prompts. Check that **Done** preserves the level and category for the next spin. Change categories and verify the next prompt matches.
 4. Repeat on 384 × 384 and 454 × 454 round emulators at default and enlarged text sizes. Check that the longest prompts are readable and both controls are reachable.
 5. Compare the APK size in bytes with the previous build of the same variant. Record both versions and sizes.
-6. On a Galaxy Watch Ultra, check touch targets, spin ticks and winner vibration. Leave an active challenge for Home and return through Recents. Check that the player and prompt are preserved. Record physical watch results separately from emulator results in [#36](https://github.com/kanwal019/wrist-roulette/issues/36).
+6. On a Galaxy Watch Ultra, check touch targets, spin ticks and winner vibration. Leave an active challenge for Home and return through Recents. Check that the player and prompt are preserved. Record physical watch results separately from emulator results.
 
 ## GitHub Actions
 
@@ -92,68 +94,15 @@ Use a fresh debug install on a round Wear OS emulator. Enable airplane mode and 
 
 After the first release (`v0.1.0`), use `fix:` for patches, `feat:` for minor versions and `feat!:` for major versions. Pushes to `main` automatically calculate the version, build the APK and create a public tag for qualifying changes. See the [release guide](docs/RELEASE.md) for signing and draft releases.
 
-## Create a signed APK locally
-
-1. Local builds use the highest stable version tag reachable from HEAD and count those tags for the version code. For example, five releases through `v0.2.3` give `0.2.3-dev-debug` (code 5) for debug and `0.2.3-dev` for release. Archives and checkouts without reachable tags use `0.0.0-dev` (code 1) with the same debug suffix. For an update, prefer the automated signed draft. To reproduce a tagged release in Android Studio, set `releaseVersion` and `releaseCode` in your local Gradle user properties to the values from the release run, then remove those overrides after building.
-2. In Android Studio, choose **Build → Generate Signed App Bundle or APK → APK** and select the **app** module.
-3. Select the existing release keystore and key alias. Create a key only for the first release. Back up the keystore and credentials securely outside the repository. Updates require the same signing key.
-4. Choose **release** and finish the build. With the default output location, share only `app/release/app-release.apk`. Git ignores the generated output.
-
 ## Install or update on a Galaxy Watch
 
-Use a trusted Wi-Fi network shared by the watch and PC. On the watch, open **Settings → About watch → Software information** and tap **Software version** five times to enable developer mode. Under **Developer options**, enable **ADB debugging** and **Wireless debugging**, then select **Pair new device**.
-
-Android Debug Bridge (ADB) installs the APK directly on the watch. Run these commands in PowerShell from the repository root. They use the default Windows SDK location and work even when `adb` is missing from `PATH`.
-
-```powershell
-$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-& $adb version
-$pair = Read-Host 'Enter IP:port from Pair new device'
-& $adb pair $pair
-```
-
-Enter the pairing code when prompted. Return to the main **Wireless debugging** screen and use the **IP address and port** shown there. The connection port can differ from the pairing port.
-
-```powershell
-$watch = Read-Host 'Enter IP:port from Wireless debugging'
-& $adb connect $watch
-& $adb devices
-```
-
-Once the watch appears as `device`, run either or both install commands. The release example assumes you saved the v0.2.0 APK in Downloads. The `-s` option targets that watch even when an emulator is running.
-
-```powershell
-# Signed release
-$apk = "$env:USERPROFILE\Downloads\WristRoulette-v0.2.0.apk"
-& $adb -s $watch install -r $apk
-
-# Local debug build (Wrist Roulette Dev)
-& $adb -s $watch install -r .\app\build\outputs\apk\debug\app-debug.apk
-
-& $adb -s $watch shell pm list packages dev.wristroulette
-& $adb disconnect $watch
-```
-
-After `Success`, turn off wireless debugging and ADB debugging, then open the desired variant from the watch’s app drawer. For updates, use the same application ID and signing key with `install -r` to retain that variant’s data.
-
-### One-time migration from an old debug build
-
-Older debug builds used the release ID. You can install **Wrist Roulette Dev** immediately. Its settings start fresh. If a signed release fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, check the old installation while connected.
-
-```powershell
-& $adb -s $watch shell dumpsys package dev.wristroulette | Select-String 'Package \[|flags=|versionName='
-```
-
-Only if the **exact** `dev.wristroulette` package shows `DEBUGGABLE` and you know it is an old debug build, uninstall that old copy from the watch and retry the signed release. Uninstalling erases that copy’s data. **Keep an existing signed release installed.** If its key differs, obtain an update signed with the original key.
+Follow the [Wear OS deployment guide](docs/WEAR_OS.md) to run a debug build or install a signed APK. For signing and distribution, see the [release guide](docs/RELEASE.md).
 
 ## How it works
 
-- [MainActivity.kt](app/src/main/java/dev/wristroulette/MainActivity.kt) draws the wheel with Compose for Wear OS, handles taps and requests haptic ticks during the spin followed by a confirmation pulse. It saves the player count in SharedPreferences, Android’s local key-value store.
+- [MainActivity.kt](app/src/main/java/dev/wristroulette/MainActivity.kt) draws the wheel with Compose for Wear OS, handles taps and requests haptic ticks during the spin followed by a confirmation pulse. It stores preferences locally in SharedPreferences.
 - [Wheel.kt](app/src/main/java/dev/wristroulette/Wheel.kt) contains the pure Kotlin math. It picks a player uniformly, chooses a landing point away from the wedge boundaries and calculates the slowdown independently of rendering.
-
-## Latest milestone · v0.2.0
-
-The project owner signed off on the [v0.2.0 changes](CHANGELOG.md) after playing the signed build on a Galaxy Watch Ultra. See the [handoff](HANDOFF.md) for verification results.
+- [SpinState.kt](app/src/main/java/dev/wristroulette/SpinState.kt) tracks eligible players, the current draw, spin duration and game statistics. [ChallengeSelector.kt](app/src/main/java/dev/wristroulette/ChallengeSelector.kt) tracks prompts separately so skipping preserves the current turn.
 
 ## Contributing
 
