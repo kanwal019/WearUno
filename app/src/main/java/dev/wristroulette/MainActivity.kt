@@ -35,6 +35,8 @@ private val mint = wheelColors.first()
 private enum class Panel { HISTORY, SETTINGS, HAPTICS, RULES, STATS, APPEARANCE }
 private enum class PlayMode { CHOOSE, CATEGORIES, CLASSIC, PARTY, PARTY_CELEBRATION, CHALLENGE }
 private const val CELEBRATION_MS = 1_200L
+private const val RESULT_AWAKE_MS = 5_000L
+private const val PACK_ASSET = "packs/party-essentials.en.json"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -99,7 +101,7 @@ private fun Game(
     var selection by rememberSaveable { mutableStateOf(PartySelection()) }
     var session by rememberSaveable { mutableStateOf(ChallengeSession()) }
     val context = LocalContext.current
-    val pack by remember(context) { lazy { ChallengePack.read(context.assets.open(ChallengePack.ASSET)) } }
+    val pack by remember(context) { lazy { ChallengePack.read(context.assets.open(PACK_ASSET)) } }
     val count = game.count
     val labels = remember(count, appearance.initials) { playerLabels(count, appearance.initials) }
     val colors = appearance.theme.colors

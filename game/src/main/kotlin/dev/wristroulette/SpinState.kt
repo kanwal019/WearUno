@@ -3,24 +3,23 @@ package dev.wristroulette
 import java.io.Serializable
 import kotlin.random.Random
 
-internal enum class SpinDuration(val milliseconds: Long) {
+enum class SpinDuration(val milliseconds: Long) {
     QUICK(2_000L), STANDARD(3_600L), LONG(6_000L)
 }
 
 internal val SPIN_MS = SpinDuration.STANDARD.milliseconds
-internal const val RESULT_AWAKE_MS = 5_000L
-internal val playerRange = 2..8
+val playerRange = 2..8
 
-internal fun previewCount(count: Int, step: Int) = (count + step).coerceIn(playerRange)
+fun previewCount(count: Int, step: Int) = (count + step).coerceIn(playerRange)
 
-internal data class Spin(
+data class Spin(
     val start: Double, val distance: Double, val startedAt: Long, val duration: SpinDuration
 ) : Serializable {
     fun angleAt(now: Long) = start + distance * Wheel.progress((now - startedAt) / duration.milliseconds.toDouble())
 }
 
 // Keep the last draw's player numbers until the next spin starts.
-internal data class SpinState(
+data class SpinState(
     val count: Int,
     val angle: Double = -180.0 / count,
     val winner: Int = 0,
@@ -77,4 +76,4 @@ internal data class SpinState(
     }
 }
 
-internal enum class RoundRule { INDEPENDENT, ELIMINATION, NO_REPEAT }
+enum class RoundRule { INDEPENDENT, ELIMINATION, NO_REPEAT }

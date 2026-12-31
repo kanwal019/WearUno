@@ -4,27 +4,25 @@ import java.io.InputStream
 import java.io.Serializable
 import org.json.JSONObject
 
-internal enum class ChallengeLevel { CASUAL, PARTY }
+enum class ChallengeLevel { CASUAL, PARTY }
 
-internal data class PartySelection(
+data class PartySelection(
     val level: ChallengeLevel = ChallengeLevel.CASUAL,
     val categoryId: String? = null
 ) : Serializable
 
-internal data class Challenge(
+data class Challenge(
     val id: String,
     val categoryId: String,
     val level: ChallengeLevel,
     val text: String
 ) : Serializable
 
-internal data class ChallengePack(
+data class ChallengePack(
     val categories: Map<String, String>,
     val challenges: List<Challenge>
 ) {
     companion object {
-        const val ASSET = "packs/party-essentials.en.json"
-
         // Gradle validates the bundled asset before packaging. Keep the reader independent of Android.
         fun read(input: InputStream): ChallengePack {
             val json = JSONObject(input.bufferedReader().use { it.readText() })
