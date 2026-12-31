@@ -1,20 +1,29 @@
 package dev.wristroulette
 
 import kotlin.random.Random
+import java.io.Serializable
 
 internal data class ChallengeTurn(
     val player: Int,
     val challenge: Challenge,
     val categoryId: String?
-)
+) : Serializable
+
+internal data class ChallengeSession(
+    val shown: Set<String> = emptySet(),
+    val current: ChallengeTurn? = null
+) : Serializable
 
 // One selector per session. A null category means Surprise Me across the entire level.
 internal class ChallengeSelector(
     private val pack: ChallengePack,
-    private val rng: Random = Random.Default
+    private val rng: Random = Random.Default,
+    session: ChallengeSession = ChallengeSession()
 ) {
-    private val shown = mutableSetOf<String>()
-    private var current: ChallengeTurn? = null
+    private val shown = session.shown.toMutableSet()
+    private var current = session.current
+
+    fun snapshot() = ChallengeSession(shown.toSet(), current)
 
     fun draw(player: Int, level: ChallengeLevel, categoryId: String? = null): ChallengeTurn {
         val eligible = pack.challenges.filter {
