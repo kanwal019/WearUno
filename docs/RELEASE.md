@@ -42,8 +42,15 @@ The largest change since the highest stable tag wins. A leading ✨ means featur
 
 Run `python .github/scripts/release.py plan` on a full checkout with current tags to preview the next release. GitHub passes the result to Gradle as `-PreleaseVersion` and `-PreleaseCode`. No version commits or manual tag pushes are needed. Version tags are public even when release drafts stay private.
 
+## Create a signed APK locally
+
+1. In Android Studio, choose **Build → Generate Signed App Bundle or APK → APK** and select the **app** module.
+2. Select the existing release keystore and key alias. Keep the key and credentials backed up outside the repository. Updates require the same signing key.
+3. Select **release** and finish the build. The default output is `app/release/app-release.apk`. Use the [deployment guide](WEAR_OS.md) to test it.
+4. For a tagged build, supply the release run’s `releaseVersion` and `releaseCode` as local Gradle properties and remove the overrides afterward. Otherwise the build uses the highest reachable stable tag and counts reachable stable tags for the version code. A checkout without tags defaults to `0.0.0-dev` and code 1.
+
 ## Verify and distribute
 
 1. In **Actions → Android release**, check the planned version. If signing failed, fix the configuration and rerun the failed job before the unsigned artifact expires in seven days. To enable signing after tagging, run the workflow manually on the same main commit. The planner reuses its tag and code. Skip reruns when a draft already exists.
-2. Under **Releases**, download the draft APK and checksum. Compare `(Get-FileHash .\WristRoulette-v0.1.0.apk -Algorithm SHA256).Hash` with the first field in the checksum file, substituting the correct filename. Test installation and upgrade using the [ADB instructions](../README.md#install-or-update-on-a-galaxy-watch).
+2. Under **Releases**, download the draft APK and checksum. Compare `(Get-FileHash .\WristRoulette-v0.1.0.apk -Algorithm SHA256).Hash` with the first field in the checksum file, substituting the correct filename. Test installation and upgrade using the [Wear OS deployment guide](WEAR_OS.md).
 3. Check the pointer, player settings, rapid taps and haptics. Review generated notes before publishing. Publishing makes the APK public. A GitHub release does not install an update on watches or upload to Google Play.
