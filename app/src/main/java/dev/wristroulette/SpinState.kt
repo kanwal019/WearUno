@@ -25,7 +25,11 @@ internal data class SpinState(
     val players: List<Int> = (1..count).toList()
 ) : Serializable {
     val remaining: List<Int>
-        get() = if (rule == RoundRule.ELIMINATION && winner != 0) players - winner else players
+        get() = when {
+            rule == RoundRule.INDEPENDENT || winner == 0 -> players
+            rule == RoundRule.NO_REPEAT && players.size == 1 -> (1..count).toList()
+            else -> players - winner
+        }
 
     val finalWinner: Int?
         get() = if (rule == RoundRule.ELIMINATION) remaining.singleOrNull() else null
@@ -54,4 +58,4 @@ internal data class SpinState(
     }
 }
 
-internal enum class RoundRule { INDEPENDENT, ELIMINATION }
+internal enum class RoundRule { INDEPENDENT, ELIMINATION, NO_REPEAT }

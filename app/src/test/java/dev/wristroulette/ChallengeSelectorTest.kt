@@ -7,6 +7,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ChallengeSelectorTest {
+    @Test fun skippedChallengesDoNotConsumePlayerTurns() {
+        var game = SpinState(8, rule = RoundRule.NO_REPEAT)
+        repeat(8) {
+            game = game.start(0).finish(SPIN_MS)
+            selector.draw(game.winner, PARTY)
+            repeat(3) { assertEquals(game.winner, selector.skip().player) }
+        }
+        assertEquals((1..8).toSet(), game.history.toSet())
+        assertEquals(8, game.remaining.size)
+    }
+
     private val pack = ChallengePack.read(
         checkNotNull(javaClass.getResourceAsStream("/party-essentials.en.json"))
     )

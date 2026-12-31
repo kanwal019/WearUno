@@ -1,6 +1,8 @@
 package dev.wristroulette
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,12 +19,14 @@ import androidx.wear.compose.material.Text
 internal fun RulesScreen(
     diameter: Dp, selected: RoundRule, onSelect: (RoundRule) -> Unit, onRestart: () -> Unit
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally,
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        .padding(vertical = diameter * .15f), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (rule in RoundRule.entries) {
             val label = when (rule) {
                 RoundRule.INDEPENDENT -> R.string.independent
                 RoundRule.ELIMINATION -> R.string.elimination
+                RoundRule.NO_REPEAT -> R.string.no_repeat
             }
             RuleButton(diameter, stringResource(label), selected == rule) { onSelect(rule) }
         }

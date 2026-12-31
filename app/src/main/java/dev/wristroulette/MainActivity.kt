@@ -327,7 +327,7 @@ private fun WheelControls(
             ) {
                 Text(when {
                     finalWinner != null -> stringResource(R.string.final_winner)
-                    game.rule == RoundRule.ELIMINATION -> stringResource(R.string.round_progress, game.remaining.size)
+                    game.rule != RoundRule.INDEPENDENT -> stringResource(R.string.round_progress, game.remaining.size)
                     else -> pluralStringResource(R.plurals.player_count, game.count, game.count)
                 },
                     color = if (spinning) Color.Gray else Color.White,
