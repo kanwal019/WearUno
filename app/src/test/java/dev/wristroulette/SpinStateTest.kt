@@ -9,6 +9,28 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SpinStateTest {
+    @Test fun noRepeatRefillsOnlyAfterEveryPlayerHasHadATurn() {
+        for (count in listOf(2, 8)) {
+            val initial = SpinState(count, rule = RoundRule.NO_REPEAT)
+            val rng = Random(33)
+            var game = initial
+            repeat(3) {
+                val drawn = mutableSetOf<Int>()
+                repeat(count) {
+                    game = recreate(game.start(0, rng)).finish(SPIN_MS)
+                    assertTrue(drawn.add(game.winner))
+                    assertNull(game.finalWinner)
+                }
+                assertEquals((1..count).toSet(), drawn)
+                assertEquals(initial.players, game.remaining)
+            }
+            val partial = game.start(0, rng).finish(SPIN_MS)
+            assertEquals(initial, partial.restart())
+            assertEquals(SpinState(4, rule = RoundRule.NO_REPEAT), partial.confirmCount(4))
+            assertEquals(SpinState(count), partial.restart(RoundRule.INDEPENDENT))
+        }
+    }
+
     @Test fun eliminationKeepsPlayerNumbersAndEndsWithOneSurvivor() {
         for (count in listOf(2, 8)) {
             val initial = SpinState(count, rule = RoundRule.ELIMINATION)

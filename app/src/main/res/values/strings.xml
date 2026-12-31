@@ -24,6 +24,7 @@
     <string name="game_rules">Game rules</string>
     <string name="independent">Classic spins</string>
     <string name="elimination">Elimination</string>
+    <string name="no_repeat">No repeats</string>
     <string name="restart">Restart</string>
     <string name="round_progress">%1$d left</string>
     <string name="final_winner">Winner</string>
