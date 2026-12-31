@@ -26,7 +26,11 @@
     <string name="elimination">Elimination</string>
     <string name="no_repeat">No repeats</string>
     <string name="restart">Restart</string>
-    <string name="round_progress">%1$d left</string>
+    <string name="statistics">Statistics</string>
+    <string name="completed_spins">Spins: %1$d</string>
+    <string name="round_stats">Round %1$d · Left: %2$d</string>
+    <string name="player_stats">Player %1$d: %2$d</string>
+    <string name="round_progress">Left: %1$d</string>
     <string name="final_winner">Winner</string>
     <plurals name="player_count">
         <item quantity="one">%1$d player</item>
