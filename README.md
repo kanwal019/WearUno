@@ -18,6 +18,16 @@ Choose **Classic** for the wheel alone. For a challenge after each spin, choose 
 
 History shows the last 10 completed spins in the current game, newest first. The colors match the wheel. Changing the player count clears the results, even if you later switch back to the previous count.
 
+## Game rules and statistics
+
+Tap the player count on the wheel, then **Game rules**. These options work with Classic and Party.
+
+- **Classic spins** give every player an equal chance on every spin.
+- **Elimination** removes the selected player from the next spin. The last player left wins.
+- **No repeats** gives everyone a turn before the full group becomes eligible again.
+
+Scroll to **Statistics** for the total spins, round progress and each player’s selection count. Skipping a challenge keeps the same turn. Changing the rule, confirming a different player count or tapping **Restart** starts a new game and clears the counts and history.
+
 ## Haptic settings
 
 Tap the player count, then the gear. **Spin ticks** controls the vibrations as the wheel turns. **Winner** controls the final vibration when it stops. Both are on by default and respect the watch’s system settings. Changes are saved immediately on the watch. Tap **Back**, then **OK** to return to the wheel.
