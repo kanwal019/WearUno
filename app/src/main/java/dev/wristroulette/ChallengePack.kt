@@ -16,7 +16,7 @@ internal data class Challenge(
     val categoryId: String,
     val level: ChallengeLevel,
     val text: String
-)
+) : Serializable
 
 internal data class ChallengePack(
     val categories: Map<String, String>,

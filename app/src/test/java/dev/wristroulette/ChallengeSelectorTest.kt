@@ -99,4 +99,15 @@ class ChallengeSelectorTest {
         val fresh = ChallengeSelector(pack, Random(42))
         assertEquals(fresh.draw(1, PARTY), selector.draw(1, PARTY))
     }
+
+    @Test fun restoredSessionCanSkipWithoutRepeatingSeenPrompts() {
+        val first = selector.draw(4, PARTY, "cheers")
+        val second = selector.skip()
+        val state = selector.snapshot()
+        assertEquals(second, state.current)
+        val restored = ChallengeSelector(pack, Random(42), state)
+        val remaining = List(8) { restored.skip() }
+        assertTrue(remaining.all { it.player == 4 && it.categoryId == "cheers" && it.challenge.level == PARTY })
+        assertEquals(10, (listOf(first, second) + remaining).map { it.challenge.id }.distinct().size)
+    }
 }
