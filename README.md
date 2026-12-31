@@ -46,18 +46,18 @@ Tap the player count, then the gear and **Spin & feedback**. Choose **2 s**, **3
 
 Open the repository root in Android Studio. Set the Gradle JDK to **17** and install **Android SDK Platform 35** and **Android SDK Build-Tools 36.0.0** through SDK Manager. Use the bundled Gradle wrapper for the checked-out branch.
 
-Run the challenge pack validator tests, app unit tests and debug build from the repository root.
+Run the challenge pack validator, shared game tests, watch unit tests and debug build from the repository root.
 
 **Windows PowerShell**
 
 ```powershell
-.\gradlew.bat :buildSrc:test testDebugUnitTest assembleDebug
+.\gradlew.bat :buildSrc:test :game:test testDebugUnitTest assembleDebug
 ```
 
 **macOS or Linux**
 
 ```sh
-sh ./gradlew :buildSrc:test testDebugUnitTest assembleDebug
+sh ./gradlew :buildSrc:test :game:test testDebugUnitTest assembleDebug
 ```
 
 The debug APK, Android’s installable app package, is written to `app/build/outputs/apk/debug/app-debug.apk`. Both variants can run on the same watch. Each has its own saved player count, themes, initials and feedback preferences.
@@ -75,7 +75,7 @@ The [v1 JSON schema](content/schemas/challenge-pack-v1.schema.json) defines the 
 
 Gradle validates the [English pack](content/packs/party-essentials.en.json) before packaging either build. It requires seven categories with ten prompts per level in each category (140 total). A missing pack, duplicate IDs, unknown categories, blank prompts or invalid counts stop the build.
 
-The APK includes the validated pack at `assets/packs/party-essentials.en.json` and its [license](content/packs/LICENSE) at `assets/packs/LICENSE`. The validator tests use temporary fixtures. The Kotlin selector tests use the bundled pack.
+The APK includes the validated pack at `assets/packs/party-essentials.en.json` and its [license](content/packs/LICENSE) at `assets/packs/LICENSE`. The validator tests use temporary fixtures. The shared Kotlin selector tests read the same pack from the test resources.
 
 ### Verify Party Challenges before release
 
@@ -100,9 +100,11 @@ Follow the [Wear OS deployment guide](docs/WEAR_OS.md) to run a debug build or i
 
 ## How it works
 
+The [game module](game/build.gradle) is a Kotlin/JVM library for the watch and future Android phone app. It has no Android or Compose dependencies. Run `./gradlew :game:test` to test the rules independently. The watch app loads the bundled asset and passes its stream to the shared reader.
+
 - [MainActivity.kt](app/src/main/java/dev/wristroulette/MainActivity.kt) draws the wheel with Compose for Wear OS, handles taps and requests haptic ticks during the spin followed by a confirmation pulse. It stores preferences locally in SharedPreferences.
-- [Wheel.kt](app/src/main/java/dev/wristroulette/Wheel.kt) contains the pure Kotlin math. It picks a player uniformly, chooses a landing point away from the wedge boundaries and calculates the slowdown independently of rendering.
-- [SpinState.kt](app/src/main/java/dev/wristroulette/SpinState.kt) tracks eligible players, the current draw, spin duration and game statistics. [ChallengeSelector.kt](app/src/main/java/dev/wristroulette/ChallengeSelector.kt) tracks prompts separately so skipping preserves the current turn.
+- [Wheel.kt](game/src/main/kotlin/dev/wristroulette/Wheel.kt) contains the pure Kotlin math. It picks a player uniformly, chooses a landing point away from the wedge boundaries and calculates the slowdown independently of rendering.
+- [SpinState.kt](game/src/main/kotlin/dev/wristroulette/SpinState.kt) tracks eligible players, the current draw, spin duration and game statistics. [ChallengeSelector.kt](game/src/main/kotlin/dev/wristroulette/ChallengeSelector.kt) tracks prompts separately so skipping preserves the current turn.
 
 ## Contributing
 
