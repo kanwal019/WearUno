@@ -25,13 +25,14 @@ import androidx.wear.compose.material.Text
 
 @Composable
 internal fun ChallengeScreen(
-    diameter: Dp, turn: ChallengeTurn, category: String, onSkip: () -> Unit, onDone: () -> Unit
+    diameter: Dp, turn: ChallengeTurn, category: String, label: String, color: Color,
+    onSkip: () -> Unit, onDone: () -> Unit
 ) {
     Column(
         Modifier.fillMaxSize().padding(top = diameter * .10f, bottom = diameter * .11f),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(stringResource(R.string.wheel_winner, turn.player), color = wheelColors[turn.player - 1],
+        Text(stringResource(R.string.named_winner, label), color = color,
             fontWeight = FontWeight.Bold, fontSize = diameter.labelSize(.068f, .084f))
         Text(category, color = Color.White, fontWeight = FontWeight.Bold,
             fontSize = diameter.labelSize(.064f, .078f))

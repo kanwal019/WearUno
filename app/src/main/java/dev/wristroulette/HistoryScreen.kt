@@ -43,7 +43,9 @@ internal fun HistoryIcon(modifier: Modifier) {
 }
 
 @Composable
-internal fun HistoryScreen(diameter: Dp, history: List<Int>, onBack: () -> Unit) {
+internal fun HistoryScreen(
+    diameter: Dp, history: List<Int>, labels: List<String>, colors: List<Color>, onBack: () -> Unit
+) {
     val mint = wheelColors.first()
     Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
         Text(stringResource(R.string.history_title), modifier = Modifier.offset(y = diameter * -.332f),
@@ -67,7 +69,7 @@ internal fun HistoryScreen(diameter: Dp, history: List<Int>, onBack: () -> Unit)
                         repeat(HISTORY_LIMIT / 2) { column ->
                             val index = row * (HISTORY_LIMIT / 2) + column
                             val player = history.getOrNull(index)
-                            val color = if (player == null) Color(0xff202025) else wheelColors[player - 1]
+                            val color = if (player == null) Color(0xff202025) else colors[player - 1]
                             Box(Modifier.size(diameter * .146f).background(color, CircleShape),
                                 contentAlignment = Alignment.Center) {
                                 if (player != null) {
@@ -76,9 +78,12 @@ internal fun HistoryScreen(diameter: Dp, history: List<Int>, onBack: () -> Unit)
                                     } else {
                                         pluralStringResource(R.plurals.history_result, index, index, player)
                                     }
-                                    Text("$player", color = Color.Black, fontWeight = FontWeight.Black,
-                                        fontSize = diameter.labelSize(.092f, .124f), modifier = Modifier.clearAndSetSemantics {
-                                            contentDescription = result
+                                    val label = labels[player - 1]
+                                    val size = if (label.length == 1) diameter.labelSize(.092f, .124f)
+                                        else diameter.labelSize(.052f, .057f)
+                                    Text(label, color = Color.Black, fontWeight = FontWeight.Black,
+                                        fontSize = size, modifier = Modifier.clearAndSetSemantics {
+                                            contentDescription = if (label == "$player") result else "$result, $label"
                                         })
                                 }
                             }

@@ -1,7 +1,6 @@
 package dev.wristroulette
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,14 +29,14 @@ internal fun PlayerPicker(
     count: Int,
     onStep: (Int) -> Unit,
     onDone: () -> Unit,
-    onRules: () -> Unit,
+    colors: List<Color>,
     onHistory: () -> Unit,
     onSettings: () -> Unit
 ) {
     val buttonSize = (diameter * .25f).coerceAtLeast(48.dp)
     val playerCount = pluralStringResource(R.plurals.player_count, count, count)
     val historyLabel = stringResource(R.string.open_history)
-    val settingsLabel = stringResource(R.string.open_haptic_settings)
+    val settingsLabel = stringResource(R.string.settings)
     val mint = wheelColors.first()
 
     Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
@@ -48,7 +47,7 @@ internal fun PlayerPicker(
             val step = 120f / playerRange.last
             repeat(playerRange.last) { index ->
                 drawArc(
-                    color = if (index < count) wheelColors[index] else charcoal,
+                    color = if (index < count) colors[index] else charcoal,
                     startAngle = -150f + index * step + 4f,
                     sweepAngle = step - 8f,
                     useCenter = false,
@@ -58,11 +57,8 @@ internal fun PlayerPicker(
                 )
             }
         }
-        Box(Modifier.offset(y = diameter * -.29f).size(diameter * .52f, 48.dp)
-            .clickable(role = Role.Button, onClick = onRules), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.game_rules), fontSize = diameter.labelSize(.078f, .09f),
-                fontWeight = FontWeight.Black, color = mint)
-        }
+        Text(stringResource(R.string.players_title), modifier = Modifier.offset(y = diameter * -.255f),
+            fontSize = diameter.labelSize(.078f, .09f), fontWeight = FontWeight.Black, color = mint)
         Row(
             Modifier.width(diameter * .86f).offset(y = diameter * -.025f),
             horizontalArrangement = Arrangement.SpaceBetween,

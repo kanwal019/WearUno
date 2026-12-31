@@ -6,6 +6,7 @@ import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.core.content.edit
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -31,7 +32,7 @@ import androidx.wear.compose.material.*
 import kotlinx.coroutines.delay
 
 private val mint = wheelColors.first()
-private enum class Panel { HISTORY, HAPTICS, RULES, STATS }
+private enum class Panel { HISTORY, SETTINGS, HAPTICS, RULES, STATS, APPEARANCE }
 private enum class PlayMode { CHOOSE, CATEGORIES, CLASSIC, PARTY, PARTY_CELEBRATION, CHALLENGE }
 private const val CELEBRATION_MS = 1_200L
 
@@ -47,7 +48,22 @@ class MainActivity : ComponentActivity() {
                         winner = prefs.getBoolean("winnerHaptic", true)
                     ))
                 }
+                var appearance by remember {
+                    mutableStateOf(Appearance(
+                        theme = WheelTheme.entries.find { it.name == prefs.getString("theme", null) }
+                            ?: WheelTheme.ORIGINAL,
+                        initials = List(playerRange.last) { prefs.getString("initials$it", "").orEmpty() }
+                    ))
+                }
                 Game(
+                    appearance = appearance,
+                    onAppearanceChange = { updated ->
+                        appearance = updated
+                        prefs.edit {
+                            putString("theme", updated.theme.name)
+                            updated.initials.forEachIndexed { index, value -> putString("initials$index", value) }
+                        }
+                    },
                     initial = remember { prefs.getInt("count", 6) },
                     save = { prefs.edit().putInt("count", it).apply() },
                     haptics = haptics,
@@ -64,6 +80,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Game(
+    appearance: Appearance,
+    onAppearanceChange: (Appearance) -> Unit,
     initial: Int,
     save: (Int) -> Unit,
     haptics: HapticSettings,
@@ -76,6 +94,9 @@ private fun Game(
     val context = LocalContext.current
     val pack by remember(context) { lazy { ChallengePack.read(context.assets.open(ChallengePack.ASSET)) } }
     val count = game.count
+    val labels = remember(count, appearance.initials) { playerLabels(count, appearance.initials) }
+    val colors = appearance.theme.colors
+    var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     var draftCount by rememberSaveable { mutableStateOf<Int?>(null) }
     var panel by rememberSaveable { mutableStateOf<Panel?>(null) }
     val spin = game.pending
@@ -98,7 +119,9 @@ private fun Game(
     BackHandler(mode != PlayMode.CHOOSE && !spinning) {
         when {
             mode == PlayMode.CHALLENGE || celebratingParty -> finishChallenge()
+            editing != null -> editing = null
             panel == Panel.STATS -> panel = Panel.RULES
+            panel == Panel.RULES || panel == Panel.HAPTICS || panel == Panel.APPEARANCE -> panel = Panel.SETTINGS
             panel != null -> panel = null
             draftCount != null -> draftCount = null
             else -> {
@@ -170,6 +193,7 @@ private fun Game(
         } else if (mode == PlayMode.CHALLENGE) {
             val turn = checkNotNull(session.current)
             ChallengeScreen(d, turn, pack.categories.getValue(turn.challenge.categoryId),
+                labels[turn.player - 1], colors[turn.player - 1],
                 onSkip = {
                     val selector = ChallengeSelector(pack, session = session)
                     selector.skip()
@@ -177,15 +201,32 @@ private fun Game(
                 },
                 onDone = finishChallenge)
         } else if (panel == Panel.HISTORY) {
-            HistoryScreen(d, game.history) { panel = null }
+            HistoryScreen(d, game.history, labels, colors) { panel = null }
+        } else if (panel == Panel.SETTINGS) {
+            SettingsScreen(d, onRules = { panel = Panel.RULES },
+                onCustomize = { panel = Panel.APPEARANCE }, onHaptics = { panel = Panel.HAPTICS })
+        } else if (panel == Panel.APPEARANCE) {
+            val index = editing
+            if (index == null) {
+                AppearanceScreen(d, appearance, draftCount ?: count,
+                    onTheme = { onAppearanceChange(appearance.copy(theme = it)) },
+                    onEdit = { editing = it })
+            } else {
+                InitialsEditor(d, index, appearance.initials[index]) { value ->
+                    val updated = appearance.initials.toMutableList()
+                    updated[index] = value
+                    onAppearanceChange(appearance.copy(initials = updated))
+                    editing = null
+                }
+            }
         } else if (panel == Panel.HAPTICS) {
-            HapticsScreen(d, haptics, onHapticsChange) { panel = null }
+            HapticsScreen(d, haptics, onHapticsChange) { panel = Panel.SETTINGS }
         } else if (panel == Panel.STATS) {
-            StatsScreen(d, game) { panel = Panel.RULES }
+            StatsScreen(d, game, labels, colors) { panel = Panel.RULES }
         } else if (panel == Panel.RULES) {
             RulesScreen(d, game.rule, onStats = { panel = Panel.STATS }, onSelect = { rule ->
                 if (rule != game.rule) game = game.restart(rule)
-                panel = null
+                panel = Panel.SETTINGS
             }, onRestart = {
                 game = game.restart()
                 draftCount = null
@@ -207,8 +248,8 @@ private fun Game(
                     draftCount = null
                 },
                 onHistory = openHistory,
-                onRules = { panel = Panel.RULES },
-                onSettings = { panel = Panel.HAPTICS }
+                colors = colors,
+                onSettings = { panel = Panel.SETTINGS }
             )
         } else {
             // Only a fresh result gets a timeline. Replay cancels it immediately.
@@ -235,14 +276,14 @@ private fun Game(
                 contentAlignment = Alignment.Center
             ) {
                 if (game.finalWinner == null) {
-                    Dial(game.players, winner, spinning, celebration) { angle }
+                    Dial(game.players, labels, colors, winner, spinning, celebration) { angle }
                 }
                 val party = if (mode == PlayMode.PARTY) {
                     val category = selection.categoryId?.let { pack.categories.getValue(it) }
                         ?: stringResource(R.string.surprise_me)
                     stringResource(R.string.party_spin_action, levelLabel(selection.level), category)
                 } else null
-                WheelControls(d, game, spinning, celebration, party, celebratingParty,
+                WheelControls(d, game, labels, colors, spinning, celebration, party, celebratingParty,
                     onSpin = {
                         game = if (game.finalWinner != null) game.restart()
                         else game.start(SystemClock.elapsedRealtime())
@@ -260,6 +301,8 @@ private fun Game(
 private fun WheelControls(
     diameter: Dp,
     game: SpinState,
+    labels: List<String>,
+    colors: List<Color>,
     spinning: Boolean,
     celebration: State<Float>?,
     partySpinLabel: String?,
@@ -269,7 +312,7 @@ private fun WheelControls(
 ) {
     val finalWinner = game.finalWinner
     val winner = finalWinner ?: game.winner
-    val accent = if (winner > 0) wheelColors[winner - 1] else mint
+    val accent = if (winner > 0) colors[winner - 1] else mint
     // Keep the labels within the circular hub, even on smaller screens.
 
     Column(
@@ -292,7 +335,7 @@ private fun WheelControls(
                 }
             } else {
                 Text(
-                    if (winner > 0) stringResource(R.string.wheel_winner, winner)
+                    if (winner > 0) stringResource(R.string.named_winner, labels[winner - 1])
                     else stringResource(if (partySpinLabel != null) R.string.wheel_party else R.string.wheel_title),
                     color = accent, fontSize = diameter.labelSize(.061f, .076f),
                     lineHeight = diameter.labelSize(.068f, .082f),

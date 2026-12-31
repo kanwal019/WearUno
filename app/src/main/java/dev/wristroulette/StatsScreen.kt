@@ -15,7 +15,9 @@ import androidx.wear.compose.material.Button
 import androidx.wear.compose.material.Text
 
 @Composable
-internal fun StatsScreen(diameter: Dp, game: SpinState, onBack: () -> Unit) {
+internal fun StatsScreen(
+    diameter: Dp, game: SpinState, labels: List<String>, colors: List<Color>, onBack: () -> Unit
+) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = diameter * .14f),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -28,8 +30,8 @@ internal fun StatsScreen(diameter: Dp, game: SpinState, onBack: () -> Unit) {
                 color = Color.LightGray, fontSize = diameter.labelSize(.065f, .075f))
         }
         game.selections.forEachIndexed { index, count ->
-            Text(stringResource(R.string.player_stats, index + 1, count),
-                color = wheelColors[index], fontSize = diameter.labelSize(.075f))
+            Text(stringResource(R.string.player_stats, labels[index], count),
+                color = colors[index], fontSize = diameter.labelSize(.075f))
         }
         Button(onClick = onBack, modifier = Modifier.size(diameter * .48f, 48.dp)) {
             Text(stringResource(R.string.back))

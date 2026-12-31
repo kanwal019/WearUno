@@ -16,6 +16,18 @@ import androidx.wear.compose.material.ButtonDefaults
 import androidx.wear.compose.material.Text
 
 @Composable
+internal fun SettingsScreen(diameter: Dp, onRules: () -> Unit, onCustomize: () -> Unit, onHaptics: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = diameter * .12f),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.settings), color = wheelColors.first(),
+            fontSize = diameter.labelSize(.08f, .09f), fontWeight = FontWeight.Black)
+        MenuButton(diameter, stringResource(R.string.game_rules), false, onRules)
+        MenuButton(diameter, stringResource(R.string.personalize), false, onCustomize)
+        MenuButton(diameter, stringResource(R.string.haptics), false, onHaptics)
+    }
+}
+
+@Composable
 internal fun RulesScreen(
     diameter: Dp, selected: RoundRule, onStats: () -> Unit,
     onSelect: (RoundRule) -> Unit, onRestart: () -> Unit
@@ -29,15 +41,15 @@ internal fun RulesScreen(
                 RoundRule.ELIMINATION -> R.string.elimination
                 RoundRule.NO_REPEAT -> R.string.no_repeat
             }
-            RuleButton(diameter, stringResource(label), selected == rule) { onSelect(rule) }
+            MenuButton(diameter, stringResource(label), selected == rule) { onSelect(rule) }
         }
-        RuleButton(diameter, stringResource(R.string.statistics), false, onStats)
-        RuleButton(diameter, stringResource(R.string.restart), false, onRestart)
+        MenuButton(diameter, stringResource(R.string.statistics), false, onStats)
+        MenuButton(diameter, stringResource(R.string.restart), false, onRestart)
     }
 }
 
 @Composable
-private fun RuleButton(diameter: Dp, label: String, active: Boolean, onClick: () -> Unit) {
+private fun MenuButton(diameter: Dp, label: String, active: Boolean, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = Modifier.size(diameter * .76f, 48.dp),
         colors = ButtonDefaults.buttonColors(
             backgroundColor = if (active) wheelColors.first() else Color(0xff252528),

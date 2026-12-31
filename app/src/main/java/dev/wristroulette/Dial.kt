@@ -42,6 +42,8 @@ private fun segment(radius: Float, sweep: Float, corner: Float): Path {
 @Composable
 internal fun Dial(
     players: List<Int>,
+    labels: List<String>,
+    colors: List<Color>,
     winner: Int,
     spinning: Boolean,
     celebration: State<Float>?,
@@ -62,8 +64,8 @@ internal fun Dial(
             textAlign = Paint.Align.CENTER
             textSize = radius * .285f
         }
-        val labels = players.map { it.toString() }
-        val baseline = -(number.ascent() + number.descent()) / 2
+        val baseSize = number.textSize
+        val widths = labels.map { number.measureText(it) }
         val pointer = Path().apply {
             moveTo(-radius * .075f, -radius * 1.01f)
             lineTo(radius * .075f, -radius * 1.01f)
@@ -89,7 +91,7 @@ internal fun Dial(
             players.forEachIndexed { i, player ->
                 val start = offset + i * sweep
                 val selected = winner == player
-                val color = wheelColors[player - 1]
+                val color = colors[player - 1]
                 fill.color = when {
                     selected && pulse > 0f -> lerp(color, Color.White, .44f * pulse).toArgb()
                     else -> color.toArgb()
@@ -106,11 +108,21 @@ internal fun Dial(
 
                 val angle = Math.toRadians((start + sweep / 2).toDouble())
                 val distance = radius * .75f
-                canvas.drawText(labels[i], distance * cos(angle).toFloat(),
-                    distance * sin(angle).toFloat() + baseline, number)
+                val label = labels[player - 1]
+                val x = cos(angle).toFloat()
+                val y = sin(angle).toFloat()
+                // Limit the projected width of two letters along the radius at the sides.
+                val width = widths[player - 1]
+                val radialWidth = width * kotlin.math.abs(x) + baseSize * .75f * kotlin.math.abs(y)
+                val scale = if (label.length == 1) 1f else minOf(
+                    1f, radius * .43f / width, radius * .32f / radialWidth
+                )
+                number.textSize = baseSize * scale
+                val baseline = -(number.ascent() + number.descent()) / 2
+                canvas.drawText(label, distance * x, distance * y + baseline, number)
             }
             if (spinning) {
-                accent.color = wheelColors.first().toArgb()
+                accent.color = colors.first().toArgb()
                 accent.style = Paint.Style.STROKE
                 accent.strokeCap = Paint.Cap.ROUND
                 accent.strokeWidth = radius * .015f
@@ -119,7 +131,7 @@ internal fun Dial(
                     canvas.drawArc(-edge, -edge, edge, edge, offset + it * 120, 32f, false, accent)
                 }
             } else if (winner > 0) {
-                accent.color = wheelColors[winner - 1].toArgb()
+                accent.color = colors[winner - 1].toArgb()
                 fun star(x: Float, y: Float, size: Float, delay: Float) {
                     val progress = Celebration.starProgress(time, delay)
                     if (progress == 0f) return
