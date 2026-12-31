@@ -130,7 +130,7 @@ internal fun Dial(
                 repeat(3) {
                     canvas.drawArc(-edge, -edge, edge, edge, offset + it * 120, 32f, false, accent)
                 }
-            } else if (winner > 0) {
+            } else if (winner > 0 && celebration != null) {
                 accent.color = colors[winner - 1].toArgb()
                 fun star(x: Float, y: Float, size: Float, delay: Float) {
                     val progress = Celebration.starProgress(time, delay)
