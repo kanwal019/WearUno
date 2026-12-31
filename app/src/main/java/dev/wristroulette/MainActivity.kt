@@ -32,7 +32,8 @@ import kotlinx.coroutines.delay
 
 private val mint = wheelColors.first()
 private enum class Panel { HISTORY, HAPTICS }
-private enum class PlayMode { CHOOSE, CATEGORIES, CLASSIC, PARTY }
+private enum class PlayMode { CHOOSE, CATEGORIES, CLASSIC, PARTY, PARTY_CELEBRATION, CHALLENGE }
+private const val CELEBRATION_MS = 1_200L
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,6 +72,7 @@ private fun Game(
     var game by rememberSaveable { mutableStateOf(SpinState(initial)) }
     var mode by rememberSaveable { mutableStateOf(PlayMode.CHOOSE) }
     var selection by rememberSaveable { mutableStateOf(PartySelection()) }
+    var session by rememberSaveable { mutableStateOf(ChallengeSession()) }
     val context = LocalContext.current
     val pack by remember(context) { lazy { ChallengePack.read(context.assets.open(ChallengePack.ASSET)) } }
     val count = game.count
@@ -80,6 +82,11 @@ private fun Game(
     val spinning = spin != null
     val winner = game.winner
     val resultAt = game.resultAt
+    val celebratingParty = mode == PlayMode.PARTY_CELEBRATION
+    val finishChallenge = {
+        game = game.copy(resultAt = null)
+        mode = PlayMode.PARTY
+    }
     var angle by remember(spin, game.angle) {
         mutableDoubleStateOf(spin?.angleAt(SystemClock.elapsedRealtime()) ?: game.angle)
     }
@@ -90,6 +97,7 @@ private fun Game(
     }
     BackHandler(mode != PlayMode.CHOOSE && !spinning) {
         when {
+            mode == PlayMode.CHALLENGE || celebratingParty -> finishChallenge()
             panel != null -> panel = null
             draftCount != null -> draftCount = null
             else -> {
@@ -112,6 +120,12 @@ private fun Game(
             game = game.copy(resultAt = null)
         }
     }
+    if (celebratingParty) {
+        LaunchedEffect(resultAt) {
+            if (resultAt != null) delay(resultAt + CELEBRATION_MS - SystemClock.elapsedRealtime())
+            mode = PlayMode.CHALLENGE
+        }
+    }
     LaunchedEffect(spin) {
         if (spin == null) return@LaunchedEffect
         var lastTick = SystemClock.elapsedRealtime()
@@ -121,6 +135,12 @@ private fun Game(
             val updated = game.finish(now)
             if (updated.pending == null) {
                 game = updated
+                if (mode == PlayMode.PARTY) {
+                    val selector = ChallengeSelector(pack, session = session)
+                    selector.draw(updated.winner, selection.level, selection.categoryId)
+                    session = selector.snapshot()
+                    mode = PlayMode.PARTY_CELEBRATION
+                }
                 if (haptics.winner) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
                 break
             }
@@ -145,6 +165,15 @@ private fun Game(
                     selection = selection.copy(categoryId = it)
                     mode = PlayMode.PARTY
                 })
+        } else if (mode == PlayMode.CHALLENGE) {
+            val turn = checkNotNull(session.current)
+            ChallengeScreen(d, turn, pack.categories.getValue(turn.challenge.categoryId),
+                onSkip = {
+                    val selector = ChallengeSelector(pack, session = session)
+                    selector.skip()
+                    session = selector.snapshot()
+                },
+                onDone = finishChallenge)
         } else if (panel == Panel.HISTORY) {
             HistoryScreen(d, game.history) { panel = null }
         } else if (panel == Panel.HAPTICS) {
@@ -172,17 +201,17 @@ private fun Game(
             val celebration = if (resultAt != null) {
                 val clock = remember(resultAt) {
                     val elapsed = SystemClock.elapsedRealtime() - resultAt
-                    Animatable((elapsed / 1_200f).coerceIn(0f, 1f))
+                    Animatable((elapsed / CELEBRATION_MS.toFloat()).coerceIn(0f, 1f))
                 }
                 LaunchedEffect(clock) {
-                    val remaining = ((1f - clock.value) * 1_200).toInt()
+                    val remaining = ((1f - clock.value) * CELEBRATION_MS).toInt()
                     if (remaining > 0) clock.animateTo(1f, tween(remaining, easing = LinearEasing))
                 }
                 clock.asState()
             } else null
             Box(
-                Modifier.fillMaxSize().pointerInput(spinning) {
-                    if (spinning) return@pointerInput
+                Modifier.fillMaxSize().pointerInput(spinning, celebratingParty) {
+                    if (spinning || celebratingParty) return@pointerInput
                     var travel = 0f
                     detectVerticalDragGestures(
                         onDragStart = { travel = 0f },
@@ -197,7 +226,7 @@ private fun Game(
                         ?: stringResource(R.string.surprise_me)
                     stringResource(R.string.party_spin_action, levelLabel(selection.level), category)
                 } else null
-                WheelControls(d, count, winner, spinning, celebration, party,
+                WheelControls(d, count, winner, spinning, celebration, party, celebratingParty,
                     onSpin = { game = game.start(SystemClock.elapsedRealtime()) },
                     onEdit = {
                         game = game.copy(resultAt = null)
@@ -216,6 +245,7 @@ private fun WheelControls(
     spinning: Boolean,
     celebration: State<Float>?,
     partySpinLabel: String?,
+    celebratingParty: Boolean,
     onSpin: () -> Unit,
     onEdit: () -> Unit
 ) {
@@ -228,7 +258,7 @@ private fun WheelControls(
     ) {
         Column(
             Modifier.size(diameter * .52f, diameter * .27f)
-                .clickable(enabled = !spinning, role = Role.Button,
+                .clickable(enabled = !spinning && !celebratingParty, role = Role.Button,
                     onClickLabel = partySpinLabel ?: stringResource(R.string.spin_action), onClick = onSpin),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -264,7 +294,7 @@ private fun WheelControls(
         }
         Box(
             Modifier.size(diameter * .38f, diameter * .17f)
-                .clickable(enabled = !spinning, role = Role.Button, onClick = onEdit),
+                .clickable(enabled = !spinning && !celebratingParty, role = Role.Button, onClick = onEdit),
             contentAlignment = Alignment.Center
         ) {
             Box(
