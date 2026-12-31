@@ -1,6 +1,7 @@
 package dev.wristroulette
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ internal fun PlayerPicker(
     count: Int,
     onStep: (Int) -> Unit,
     onDone: () -> Unit,
+    onRules: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit
 ) {
@@ -56,10 +58,11 @@ internal fun PlayerPicker(
                 )
             }
         }
-        Text(
-            stringResource(R.string.players_title), modifier = Modifier.offset(y = diameter * -.255f),
-            fontSize = diameter.labelSize(.078f), fontWeight = FontWeight.Black, color = mint
-        )
+        Box(Modifier.offset(y = diameter * -.29f).size(diameter * .52f, 48.dp)
+            .clickable(role = Role.Button, onClick = onRules), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.game_rules), fontSize = diameter.labelSize(.078f, .09f),
+                fontWeight = FontWeight.Black, color = mint)
+        }
         Row(
             Modifier.width(diameter * .86f).offset(y = diameter * -.025f),
             horizontalArrangement = Arrangement.SpaceBetween,

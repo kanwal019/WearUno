@@ -31,7 +31,7 @@ import androidx.wear.compose.material.*
 import kotlinx.coroutines.delay
 
 private val mint = wheelColors.first()
-private enum class Panel { HISTORY, HAPTICS }
+private enum class Panel { HISTORY, HAPTICS, RULES }
 private enum class PlayMode { CHOOSE, CATEGORIES, CLASSIC, PARTY, PARTY_CELEBRATION, CHALLENGE }
 private const val CELEBRATION_MS = 1_200L
 
@@ -129,7 +129,8 @@ private fun Game(
     LaunchedEffect(spin) {
         if (spin == null) return@LaunchedEffect
         var lastTick = SystemClock.elapsedRealtime()
-        var previous = Wheel.sector(angle, count)
+        val sectors = game.players.size
+        var previous = Wheel.sector(angle, sectors)
         while (true) {
             val now = withFrameMillis { SystemClock.elapsedRealtime() }
             val updated = game.finish(now)
@@ -145,7 +146,7 @@ private fun Game(
                 break
             }
             angle = spin.angleAt(now)
-            val next = Wheel.sector(angle, count)
+            val next = Wheel.sector(angle, sectors)
             if (haptics.ticks && next != previous && now - lastTick > 75) {
                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 lastTick = now
@@ -178,6 +179,15 @@ private fun Game(
             HistoryScreen(d, game.history) { panel = null }
         } else if (panel == Panel.HAPTICS) {
             HapticsScreen(d, haptics, onHapticsChange) { panel = null }
+        } else if (panel == Panel.RULES) {
+            RulesScreen(d, game.rule, onSelect = { rule ->
+                if (rule != game.rule) game = game.restart(rule)
+                panel = null
+            }, onRestart = {
+                game = game.restart()
+                draftCount = null
+                panel = null
+            })
         } else if (draftCount != null) {
             PlayerPicker(
                 diameter = d,
@@ -194,6 +204,7 @@ private fun Game(
                     draftCount = null
                 },
                 onHistory = openHistory,
+                onRules = { panel = Panel.RULES },
                 onSettings = { panel = Panel.HAPTICS }
             )
         } else {
@@ -220,14 +231,19 @@ private fun Game(
                 },
                 contentAlignment = Alignment.Center
             ) {
-                Dial(count, winner, spinning, celebration) { angle }
+                if (game.finalWinner == null) {
+                    Dial(game.players, winner, spinning, celebration) { angle }
+                }
                 val party = if (mode == PlayMode.PARTY) {
                     val category = selection.categoryId?.let { pack.categories.getValue(it) }
                         ?: stringResource(R.string.surprise_me)
                     stringResource(R.string.party_spin_action, levelLabel(selection.level), category)
                 } else null
-                WheelControls(d, count, winner, spinning, celebration, party, celebratingParty,
-                    onSpin = { game = game.start(SystemClock.elapsedRealtime()) },
+                WheelControls(d, game, spinning, celebration, party, celebratingParty,
+                    onSpin = {
+                        game = if (game.finalWinner != null) game.restart()
+                        else game.start(SystemClock.elapsedRealtime())
+                    },
                     onEdit = {
                         game = game.copy(resultAt = null)
                         draftCount = game.count
@@ -240,8 +256,7 @@ private fun Game(
 @Composable
 private fun WheelControls(
     diameter: Dp,
-    count: Int,
-    winner: Int,
+    game: SpinState,
     spinning: Boolean,
     celebration: State<Float>?,
     partySpinLabel: String?,
@@ -249,6 +264,8 @@ private fun WheelControls(
     onSpin: () -> Unit,
     onEdit: () -> Unit
 ) {
+    val finalWinner = game.finalWinner
+    val winner = finalWinner ?: game.winner
     val accent = if (winner > 0) wheelColors[winner - 1] else mint
     // Keep the labels within the circular hub, even on smaller screens.
 
@@ -259,7 +276,8 @@ private fun WheelControls(
         Column(
             Modifier.size(diameter * .52f, diameter * .27f)
                 .clickable(enabled = !spinning && !celebratingParty, role = Role.Button,
-                    onClickLabel = partySpinLabel ?: stringResource(R.string.spin_action), onClick = onSpin),
+                    onClickLabel = if (finalWinner != null) stringResource(R.string.restart)
+                    else partySpinLabel ?: stringResource(R.string.spin_action), onClick = onSpin),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -283,10 +301,15 @@ private fun WheelControls(
                             scaleY = scale
                         }
                 )
-                val size = if (winner > 0) diameter.labelSize(.13f, .15f)
+                val size = if (finalWinner != null) diameter.labelSize(.085f, .10f)
+                    else if (winner > 0) diameter.labelSize(.13f, .15f)
                     else diameter.labelSize(.15f, .18f)
                 Text(
-                    stringResource(if (winner > 0) R.string.wheel_again else R.string.wheel_spin),
+                    stringResource(when {
+                        finalWinner != null -> R.string.restart
+                        winner > 0 -> R.string.wheel_again
+                        else -> R.string.wheel_spin
+                    }),
                     color = Color.White, fontSize = size, lineHeight = size,
                     fontWeight = FontWeight.Black, letterSpacing = (-.035).em, maxLines = 1
                 )
@@ -302,7 +325,11 @@ private fun WheelControls(
                     .clip(CircleShape).background(Color(0xff252528)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(pluralStringResource(R.plurals.player_count, count, count),
+                Text(when {
+                    finalWinner != null -> stringResource(R.string.final_winner)
+                    game.rule == RoundRule.ELIMINATION -> stringResource(R.string.round_progress, game.remaining.size)
+                    else -> pluralStringResource(R.plurals.player_count, game.count, game.count)
+                },
                     color = if (spinning) Color.Gray else Color.White,
                     fontSize = diameter.labelSize(.051f, .063f), fontWeight = FontWeight.Bold, maxLines = 1)
             }
