@@ -40,7 +40,6 @@ android {
             versionNameSuffix '-debug'
         }
     }
-    sourceSets.test.resources.srcDir(rootProject.file('content/packs'))
     buildFeatures { compose true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -65,6 +64,7 @@ configurations.matching { it.name.endsWith('LintChecksClasspath') }.configureEac
 }
 
 dependencies {
+    implementation project(':game')
     constraints {
         // Wear Compose 1.4.0 requests 2.7.0, whose checks use an obsolete Kotlin API.
         implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.10.0'
@@ -73,6 +73,4 @@ dependencies {
     implementation 'androidx.compose.foundation:foundation:1.7.5'
     implementation 'androidx.wear.compose:compose-material:1.4.0'
     testImplementation 'junit:junit:4.13.2'
-    // Android supplies org.json on the watch. Local JVM tests need its implementation.
-    testImplementation 'org.json:json:20240303'
 }
