@@ -12,7 +12,7 @@ Choose **Classic** for the wheel alone. For a challenge after each spin, choose 
 
 1. Give each player a number starting at 1. The game starts with six players and remembers the last count on the watch.
 2. Tap the player count, adjust it with **−** or **+**, then tap **OK**.
-3. Tap **Spin**. Every player has an equal chance. The wheel slows to a stop over 3.6 seconds, and the controls stay disabled during the spin.
+3. Tap **Spin**. Every player has an equal chance. The wheel slows to a stop over 3.6 seconds by default, and the controls stay disabled during the spin.
 4. The pointer at twelve o’clock marks the winner. In Party mode, the winner’s challenge appears after the celebration. **Skip** gives the same player another prompt. **Done** returns to the wheel with the same settings. Tap **Again** for another round.
 5. Swipe up on the stopped wheel or tap the clock icon in the player picker to see **History**. Read left to right, starting at the top. Tap **Back** to return.
 
@@ -34,9 +34,11 @@ Tap the player count on the wheel, then the gear and **Game rules**. These optio
 
 Scroll to **Statistics** for the total spins, round progress and each player’s selection count. Skipping a challenge keeps the same turn. Changing the rule, confirming a different player count or tapping **Restart** starts a new game and clears the counts and history.
 
-## Haptic settings
+## Spin and feedback
 
-Tap the player count, then the gear and **Haptics**. **Spin ticks** controls the vibrations as the wheel turns. **Winner** controls the final vibration when it stops. Both are on by default and respect the watch’s system settings. Changes are saved immediately on the watch. Tap **Back** to return to Settings, swipe right to return to the player picker, then tap **OK**.
+Tap the player count, then the gear and **Spin & feedback**. Choose **2 s**, **3.6 s** or **6 s** for the next spin. Turn off **Celebrate** to skip the winner animation and see Party challenges as soon as the wheel stops.
+
+**Spin ticks** controls the vibrations as the wheel turns. **Winner** controls the final vibration when it stops. Both respect the watch’s system settings. Celebration and both vibrations are on by default. Changes are saved immediately on the watch. Swipe right to return to Settings, then swipe right again and tap **OK**.
 
 ## Build and run
 
