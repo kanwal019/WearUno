@@ -13,31 +13,45 @@ internal data class Spin(val start: Double, val distance: Double, val startedAt:
     fun angleAt(now: Long) = start + distance * Wheel.progress((now - startedAt) / SPIN_MS.toDouble())
 }
 
-// Save the draw with the settled results. Frame-by-frame angles are derived, never persisted.
+// Keep the last draw's player numbers until the next spin starts.
 internal data class SpinState(
     val count: Int,
     val angle: Double = -180.0 / count,
     val winner: Int = 0,
     val history: List<Int> = emptyList(),
     val pending: Spin? = null,
-    val resultAt: Long? = null
+    val resultAt: Long? = null,
+    val rule: RoundRule = RoundRule.INDEPENDENT,
+    val players: List<Int> = (1..count).toList()
 ) : Serializable {
+    val remaining: List<Int>
+        get() = if (rule == RoundRule.ELIMINATION && winner != 0) players - winner else players
+
+    val finalWinner: Int?
+        get() = if (rule == RoundRule.ELIMINATION) remaining.singleOrNull() else null
+
+    fun restart(rule: RoundRule = this.rule) = SpinState(count, rule = rule)
+
     fun confirmCount(preview: Int): SpinState {
         if (preview == count || preview !in playerRange) return this
-        return SpinState(preview)
+        return SpinState(preview, rule = rule)
     }
 
     fun start(now: Long, rng: Random = Random.Default): SpinState {
-        if (pending != null) return this
-        return copy(pending = Spin(angle, Wheel.travel(angle, count, rng), now), winner = 0, resultAt = null)
+        if (pending != null || finalWinner != null) return this
+        val pool = remaining
+        return copy(players = pool, pending = Spin(angle, Wheel.travel(angle, pool.size, rng), now),
+            winner = 0, resultAt = null)
     }
 
     fun finish(now: Long): SpinState {
         val spin = pending ?: return this
         if (now - spin.startedAt < SPIN_MS) return this
         val landing = spin.angleAt(now).mod(360.0)
-        val player = Wheel.sector(landing, count)
+        val player = players[Wheel.sector(landing, players.size) - 1]
         return copy(angle = landing, winner = player, history = recordSpin(history, player),
             pending = null, resultAt = now)
     }
 }
+
+internal enum class RoundRule { INDEPENDENT, ELIMINATION }

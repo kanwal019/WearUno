@@ -21,7 +21,12 @@
     <string name="challenge_skip">Skip</string>
     <string name="challenge_done">Done</string>
 
-    <string name="players_title">PLAYERS</string>
+    <string name="game_rules">Game rules</string>
+    <string name="independent">Classic spins</string>
+    <string name="elimination">Elimination</string>
+    <string name="restart">Restart</string>
+    <string name="round_progress">%1$d left</string>
+    <string name="final_winner">Winner</string>
     <plurals name="player_count">
         <item quantity="one">%1$d player</item>
         <item quantity="other">%1$d players</item>

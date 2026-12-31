@@ -41,7 +41,7 @@ private fun segment(radius: Float, sweep: Float, corner: Float): Path {
 
 @Composable
 internal fun Dial(
-    count: Int,
+    players: List<Int>,
     winner: Int,
     spinning: Boolean,
     celebration: State<Float>?,
@@ -49,7 +49,7 @@ internal fun Dial(
 ) {
     Spacer(Modifier.fillMaxSize().drawWithCache {
         val radius = size.minDimension * .48f
-        val sweep = 360f / count
+        val sweep = 360f / players.size
         val corner = radius * .045f
         val wedge = segment(radius, sweep, corner)
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -62,7 +62,7 @@ internal fun Dial(
             textAlign = Paint.Align.CENTER
             textSize = radius * .285f
         }
-        val labels = List(count) { (it + 1).toString() }
+        val labels = players.map { it.toString() }
         val baseline = -(number.ascent() + number.descent()) / 2
         val pointer = Path().apply {
             moveTo(-radius * .075f, -radius * 1.01f)
@@ -86,10 +86,10 @@ internal fun Dial(
             val canvas = drawContext.canvas.nativeCanvas
             canvas.save()
             canvas.translate(size.width / 2, size.height / 2)
-            repeat(count) { i ->
+            players.forEachIndexed { i, player ->
                 val start = offset + i * sweep
-                val selected = winner == i + 1
-                val color = wheelColors[i]
+                val selected = winner == player
+                val color = wheelColors[player - 1]
                 fill.color = when {
                     selected && pulse > 0f -> lerp(color, Color.White, .44f * pulse).toArgb()
                     else -> color.toArgb()

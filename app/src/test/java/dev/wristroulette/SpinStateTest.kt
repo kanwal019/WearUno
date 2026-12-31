@@ -9,6 +9,27 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SpinStateTest {
+    @Test fun eliminationKeepsPlayerNumbersAndEndsWithOneSurvivor() {
+        for (count in listOf(2, 8)) {
+            val initial = SpinState(count, rule = RoundRule.ELIMINATION)
+            var game = initial
+            val rng = Random(42)
+            repeat(count - 1) { round ->
+                val pool = game.remaining
+                val spin = recreate(game.start(0, rng))
+                assertEquals(pool, spin.players)
+                game = spin.finish(SPIN_MS)
+                assertEquals(pool[Wheel.sector(game.angle, pool.size) - 1], game.winner)
+                assertEquals(count - round - 1, game.remaining.size)
+                assertFalse(game.winner in game.remaining)
+            }
+            assertEquals((1..count).toSet(), (game.history + game.finalWinner!!).toSet())
+            assertSame(game, game.start(0))
+            assertEquals(initial, game.restart())
+            assertEquals(SpinState(4, rule = RoundRule.ELIMINATION), game.confirmCount(4))
+        }
+    }
+
     @Test fun previewStopsAtBothPlayerLimits() {
         assertEquals(2, previewCount(2, -1))
         assertEquals(8, previewCount(8, 1))
