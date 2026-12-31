@@ -22,8 +22,18 @@ internal data class SpinState(
     val pending: Spin? = null,
     val resultAt: Long? = null,
     val rule: RoundRule = RoundRule.INDEPENDENT,
-    val players: List<Int> = (1..count).toList()
+    val players: List<Int> = (1..count).toList(),
+    val selections: List<Int> = List(count) { 0 }
 ) : Serializable {
+    val completedSpins: Int get() = selections.sum()
+
+    val round: Int?
+        get() = when (rule) {
+            RoundRule.INDEPENDENT -> null
+            RoundRule.ELIMINATION -> (completedSpins + 1).coerceAtMost(count - 1)
+            RoundRule.NO_REPEAT -> completedSpins / count + 1
+        }
+
     val remaining: List<Int>
         get() = when {
             rule == RoundRule.INDEPENDENT || winner == 0 -> players
@@ -53,7 +63,10 @@ internal data class SpinState(
         if (now - spin.startedAt < SPIN_MS) return this
         val landing = spin.angleAt(now).mod(360.0)
         val player = players[Wheel.sector(landing, players.size) - 1]
+        val counts = selections.toMutableList()
+        counts[player - 1]++
         return copy(angle = landing, winner = player, history = recordSpin(history, player),
+            selections = counts,
             pending = null, resultAt = now)
     }
 }

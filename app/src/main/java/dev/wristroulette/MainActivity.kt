@@ -31,7 +31,7 @@ import androidx.wear.compose.material.*
 import kotlinx.coroutines.delay
 
 private val mint = wheelColors.first()
-private enum class Panel { HISTORY, HAPTICS, RULES }
+private enum class Panel { HISTORY, HAPTICS, RULES, STATS }
 private enum class PlayMode { CHOOSE, CATEGORIES, CLASSIC, PARTY, PARTY_CELEBRATION, CHALLENGE }
 private const val CELEBRATION_MS = 1_200L
 
@@ -98,6 +98,7 @@ private fun Game(
     BackHandler(mode != PlayMode.CHOOSE && !spinning) {
         when {
             mode == PlayMode.CHALLENGE || celebratingParty -> finishChallenge()
+            panel == Panel.STATS -> panel = Panel.RULES
             panel != null -> panel = null
             draftCount != null -> draftCount = null
             else -> {
@@ -179,8 +180,10 @@ private fun Game(
             HistoryScreen(d, game.history) { panel = null }
         } else if (panel == Panel.HAPTICS) {
             HapticsScreen(d, haptics, onHapticsChange) { panel = null }
+        } else if (panel == Panel.STATS) {
+            StatsScreen(d, game) { panel = Panel.RULES }
         } else if (panel == Panel.RULES) {
-            RulesScreen(d, game.rule, onSelect = { rule ->
+            RulesScreen(d, game.rule, onStats = { panel = Panel.STATS }, onSelect = { rule ->
                 if (rule != game.rule) game = game.restart(rule)
                 panel = null
             }, onRestart = {
