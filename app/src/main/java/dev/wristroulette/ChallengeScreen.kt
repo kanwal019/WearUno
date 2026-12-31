@@ -28,7 +28,7 @@ internal fun ChallengeScreen(
     diameter: Dp, turn: ChallengeTurn, category: String, onSkip: () -> Unit, onDone: () -> Unit
 ) {
     Column(
-        Modifier.fillMaxSize().padding(vertical = diameter * .12f),
+        Modifier.fillMaxSize().padding(top = diameter * .10f, bottom = diameter * .11f),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(stringResource(R.string.wheel_winner, turn.player), color = wheelColors[turn.player - 1],
@@ -41,7 +41,8 @@ internal fun ChallengeScreen(
                     modifier = Modifier.verticalScroll(rememberScrollState())
                         .semantics { liveRegion = LiveRegionMode.Polite },
                     color = Color.White, textAlign = TextAlign.Center,
-                    fontSize = diameter.labelSize(.078f), lineHeight = diameter.labelSize(.092f))
+                    fontSize = diameter.labelSize(.078f, .083f),
+                    lineHeight = diameter.labelSize(.092f, .095f))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
