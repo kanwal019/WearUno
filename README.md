@@ -8,10 +8,12 @@ See the [Wrist Roulette wiki](https://github.com/kanwal019/wrist-roulette/wiki) 
 
 ## How to play
 
+Choose **Classic** for the wheel alone. For a challenge after each spin, choose **Party**, pick a level, then select a category or **Surprise Me**. Each new session starts on Casual.
+
 1. Give each player a number starting at 1. The game starts with six players and remembers the last count on the watch.
 2. Tap the player count, adjust it with **−** or **+**, then tap **OK**.
 3. Tap **Spin**. Every player has an equal chance. The wheel slows to a stop over 3.6 seconds, and the controls stay disabled during the spin.
-4. The pointer at twelve o’clock marks the winner. The same number appears in the center. Tap **Again** for another round.
+4. The pointer at twelve o’clock marks the winner. In Party mode, the winner’s challenge appears after the celebration. **Skip** gives the same player another prompt. **Done** returns to the wheel with the same settings. Tap **Again** for another round.
 5. Swipe up on the stopped wheel or tap the clock icon in the player picker to see **History**. Read left to right, starting at the top. Tap **Back** to return.
 
 History shows the last 10 completed spins in the current game, newest first. The colors match the wheel. Changing the player count clears the results, even if you later switch back to the previous count.
@@ -54,6 +56,17 @@ The [v1 JSON schema](content/schemas/challenge-pack-v1.schema.json) defines the 
 Gradle validates the [English pack](content/packs/party-essentials.en.json) before packaging either build. It requires seven categories with ten prompts per level in each category (140 total). A missing pack, duplicate IDs, unknown categories, blank prompts or invalid counts stop the build.
 
 The APK includes the validated pack at `assets/packs/party-essentials.en.json` and its [license](content/packs/LICENSE) at `assets/packs/LICENSE`. The validator tests use temporary fixtures. The Kotlin selector tests use the bundled pack.
+
+### Verify Party Challenges before release
+
+Use a fresh debug install on a round Wear OS emulator. Enable airplane mode and turn off Wi-Fi before opening the app for the first time.
+
+1. Spin in **Classic** and confirm the pointer and winner agree. Return to the mode picker and choose **Party**.
+2. Select **Casual** and **Surprise Me**. After the celebration, check that the prompt matches the displayed category and level in the English pack. Tap **Skip** and confirm the prompt changes for the same player. Tap **Done** and check that History shows one result per spin.
+3. Switch to the **Party** level and choose **Cheers**. Spin again, then use **Skip** to cycle through all ten prompts. Check that **Done** preserves the level and category for the next spin. Change categories and verify the next prompt matches.
+4. Repeat on 384 × 384 and 454 × 454 round emulators at default and enlarged text sizes. Check that the longest prompts are readable and both controls are reachable.
+5. Compare the APK size in bytes with the previous build of the same variant. Record both versions and sizes.
+6. On a Galaxy Watch Ultra, check touch targets, spin ticks and winner vibration. Leave an active challenge for Home and return through Recents. Check that the player and prompt are preserved. Record physical watch results separately from emulator results in [#36](https://github.com/kanwal019/wrist-roulette/issues/36).
 
 ## GitHub Actions
 
