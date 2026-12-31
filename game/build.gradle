@@ -1,0 +1,16 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version '2.5.0'
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+sourceSets.test.resources.srcDir(rootProject.file('content/packs'))
+
+dependencies {
+    // Android provides org.json at runtime. JVM tests need the standalone implementation.
+    compileOnly 'org.json:json:20240303'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'junit:junit:4.13.2'
+}
