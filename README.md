@@ -18,9 +18,15 @@ Choose **Classic** for the wheel alone. For a challenge after each spin, choose 
 
 History shows the last 10 completed spins in the current game, newest first. The colors match the wheel. Changing the player count clears the results, even if you later switch back to the previous count.
 
+## Wheel themes and initials
+
+Tap the player count, then the gear and **Customize**. Choose **Original**, **Ocean** or **Sunset**. Scroll to a player, enter up to two letters and tap **OK**. Tap **Clear** to use the player number again. Players with matching initials use their numbers until the initials are unique.
+
+The watch saves the theme and initials by player number. The wheel, winner, challenges, history and statistics use the current labels.
+
 ## Game rules and statistics
 
-Tap the player count on the wheel, then **Game rules**. These options work with Classic and Party.
+Tap the player count on the wheel, then the gear and **Game rules**. These options work with Classic and Party.
 
 - **Classic spins** give every player an equal chance on every spin.
 - **Elimination** removes the selected player from the next spin. The last player left wins.
@@ -30,7 +36,7 @@ Scroll to **Statistics** for the total spins, round progress and each player’s
 
 ## Haptic settings
 
-Tap the player count, then the gear. **Spin ticks** controls the vibrations as the wheel turns. **Winner** controls the final vibration when it stops. Both are on by default and respect the watch’s system settings. Changes are saved immediately on the watch. Tap **Back**, then **OK** to return to the wheel.
+Tap the player count, then the gear and **Haptics**. **Spin ticks** controls the vibrations as the wheel turns. **Winner** controls the final vibration when it stops. Both are on by default and respect the watch’s system settings. Changes are saved immediately on the watch. Tap **Back** to return to Settings, swipe right to return to the player picker, then tap **OK**.
 
 ## Build and run
 
