@@ -52,7 +52,7 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
           CODE: ${{ needs.plan.outputs.code }}
         run: |
-          sh ./gradlew testDebugUnitTest lintDebug assembleRelease \
+          sh ./gradlew :game:test testDebugUnitTest lintDebug assembleRelease \
             "-PreleaseVersion=$VERSION" "-PreleaseCode=$CODE"
           python3 .github/scripts/release.py verify "$VERSION" "$CODE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
