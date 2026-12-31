@@ -49,7 +49,7 @@ internal fun RulesScreen(
 }
 
 @Composable
-private fun MenuButton(diameter: Dp, label: String, active: Boolean, onClick: () -> Unit) {
+internal fun MenuButton(diameter: Dp, label: String, active: Boolean, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = Modifier.size(diameter * .76f, 48.dp),
         colors = ButtonDefaults.buttonColors(
             backgroundColor = if (active) wheelColors.first() else Color(0xff252528),

@@ -42,8 +42,11 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("game", MODE_PRIVATE)
         setContent {
             MaterialTheme {
-                var haptics by remember {
-                    mutableStateOf(HapticSettings(
+                var feedback by remember {
+                    mutableStateOf(SpinSettings(
+                        duration = SpinDuration.entries.find { it.name == prefs.getString("spinDuration", null) }
+                            ?: SpinDuration.STANDARD,
+                        celebrate = prefs.getBoolean("celebrate", true),
                         ticks = prefs.getBoolean("spinTicks", true),
                         winner = prefs.getBoolean("winnerHaptic", true)
                     ))
@@ -66,11 +69,15 @@ class MainActivity : ComponentActivity() {
                     },
                     initial = remember { prefs.getInt("count", 6) },
                     save = { prefs.edit().putInt("count", it).apply() },
-                    haptics = haptics,
-                    onHapticsChange = {
-                        haptics = it
-                        prefs.edit().putBoolean("spinTicks", it.ticks)
-                            .putBoolean("winnerHaptic", it.winner).apply()
+                    feedback = feedback,
+                    onFeedbackChange = {
+                        feedback = it
+                        prefs.edit {
+                            putString("spinDuration", it.duration.name)
+                            putBoolean("celebrate", it.celebrate)
+                            putBoolean("spinTicks", it.ticks)
+                            putBoolean("winnerHaptic", it.winner)
+                        }
                     }
                 )
             }
@@ -84,8 +91,8 @@ private fun Game(
     onAppearanceChange: (Appearance) -> Unit,
     initial: Int,
     save: (Int) -> Unit,
-    haptics: HapticSettings,
-    onHapticsChange: (HapticSettings) -> Unit
+    feedback: SpinSettings,
+    onFeedbackChange: (SpinSettings) -> Unit
 ) {
     var game by rememberSaveable { mutableStateOf(SpinState(initial)) }
     var mode by rememberSaveable { mutableStateOf(PlayMode.CHOOSE) }
@@ -164,14 +171,14 @@ private fun Game(
                     val selector = ChallengeSelector(pack, session = session)
                     selector.draw(updated.winner, selection.level, selection.categoryId)
                     session = selector.snapshot()
-                    mode = PlayMode.PARTY_CELEBRATION
+                    mode = if (feedback.celebrate) PlayMode.PARTY_CELEBRATION else PlayMode.CHALLENGE
                 }
-                if (haptics.winner) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                if (feedback.winner) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
                 break
             }
             angle = spin.angleAt(now)
             val next = Wheel.sector(angle, sectors)
-            if (haptics.ticks && next != previous && now - lastTick > 75) {
+            if (feedback.ticks && next != previous && now - lastTick > 75) {
                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 lastTick = now
             }
@@ -220,7 +227,7 @@ private fun Game(
                 }
             }
         } else if (panel == Panel.HAPTICS) {
-            HapticsScreen(d, haptics, onHapticsChange) { panel = Panel.SETTINGS }
+            SpinSettingsScreen(d, feedback, onFeedbackChange) { panel = Panel.SETTINGS }
         } else if (panel == Panel.STATS) {
             StatsScreen(d, game, labels, colors) { panel = Panel.RULES }
         } else if (panel == Panel.RULES) {
@@ -253,7 +260,7 @@ private fun Game(
             )
         } else {
             // Only a fresh result gets a timeline. Replay cancels it immediately.
-            val celebration = if (resultAt != null) {
+            val celebration = if (resultAt != null && feedback.celebrate) {
                 val clock = remember(resultAt) {
                     val elapsed = SystemClock.elapsedRealtime() - resultAt
                     Animatable((elapsed / CELEBRATION_MS.toFloat()).coerceIn(0f, 1f))
@@ -286,7 +293,7 @@ private fun Game(
                 WheelControls(d, game, labels, colors, spinning, celebration, party, celebratingParty,
                     onSpin = {
                         game = if (game.finalWinner != null) game.restart()
-                        else game.start(SystemClock.elapsedRealtime())
+                        else game.start(SystemClock.elapsedRealtime(), duration = feedback.duration)
                     },
                     onEdit = {
                         game = game.copy(resultAt = null)
