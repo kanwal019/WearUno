@@ -17,7 +17,8 @@ import androidx.wear.compose.material.Text
 
 @Composable
 internal fun RulesScreen(
-    diameter: Dp, selected: RoundRule, onSelect: (RoundRule) -> Unit, onRestart: () -> Unit
+    diameter: Dp, selected: RoundRule, onStats: () -> Unit,
+    onSelect: (RoundRule) -> Unit, onRestart: () -> Unit
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
         .padding(vertical = diameter * .15f), horizontalAlignment = Alignment.CenterHorizontally,
@@ -30,6 +31,7 @@ internal fun RulesScreen(
             }
             RuleButton(diameter, stringResource(label), selected == rule) { onSelect(rule) }
         }
+        RuleButton(diameter, stringResource(R.string.statistics), false, onStats)
         RuleButton(diameter, stringResource(R.string.restart), false, onRestart)
     }
 }
