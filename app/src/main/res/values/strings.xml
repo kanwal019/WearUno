@@ -18,6 +18,8 @@
     <string name="spin_action">Spin wheel</string>
     <string name="party_spin_action">Spin wheel, %1$s, %2$s</string>
     <string name="spinning">Spinning</string>
+    <string name="challenge_skip">Skip</string>
+    <string name="challenge_done">Done</string>
 
     <string name="players_title">PLAYERS</string>
     <plurals name="player_count">
