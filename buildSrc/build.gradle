@@ -7,7 +7,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.networknt:json-schema-validator:1.5.9'
+    implementation 'com.networknt:json-schema-validator:3.0.9'
     testImplementation 'junit:junit:4.13.2'
 }
 
