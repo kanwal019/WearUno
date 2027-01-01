@@ -10,7 +10,7 @@ sourceSets.test.resources.srcDir(rootProject.file('content/packs'))
 
 dependencies {
     // Android provides org.json at runtime. JVM tests need the standalone implementation.
-    compileOnly 'org.json:json:20240303'
-    testImplementation 'org.json:json:20240303'
+    compileOnly 'org.json:json:20261213'
+    testImplementation 'org.json:json:20261213'
     testImplementation 'junit:junit:4.13.2'
 }
