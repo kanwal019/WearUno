@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Wrist Roulette</string>
+    <string name="players">Players</string>
+    <string name="remove_player">Remove player</string>
+    <string name="add_player">Add player</string>
+    <string name="mode">Play mode</string>
+    <string name="classic">Classic</string>
+    <string name="party">Party</string>
+    <string name="rules">Game rules</string>
+    <string name="independent">Classic spins</string>
+    <string name="elimination">Elimination</string>
+    <string name="no_repeat">No repeats</string>
+    <string name="level">Level</string>
+    <string name="casual">Casual</string>
+    <string name="category">Category</string>
+    <string name="surprise">Surprise Me</string>
+    <string name="start">Start game</string>
+    <string name="setup">Setup</string>
+    <string name="spin">Spin</string>
+    <string name="spinning">Spinning</string>
+    <string name="again">Spin again</string>
+    <string name="winner">Player %1$d</string>
+    <string name="final_winner">Winner: Player %1$d</string>
+    <string name="restart">Restart</string>
+    <string name="stats">Statistics</string>
+    <string name="round">Round %1$d · Left: %2$d</string>
+    <string name="spins">Spins: %1$d</string>
+    <string name="selection_count">Player %1$d: %2$d</string>
+    <string name="history">Recent spins</string>
+    <string name="skip">Skip</string>
+    <string name="done">Done</string>
+    <string name="back">Back</string>
+</resources>
