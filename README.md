@@ -1,14 +1,20 @@
 # Wrist Roulette
 
-Wear OS · Android API 30+
+Wear OS and Android phones · API 30+
 
-Wrist Roulette is an offline party game for **2–8 players** sharing one Wear OS watch. Designed for the round Galaxy Watch Ultra display, it picks a player with a spin of the wheel. No phone, account or network connection is needed to play.
+Wrist Roulette is an offline party game for **2–8 players** sharing one watch or phone. Each app runs independently without an account, network connection or paired device.
 
 [Install or update on a Wear OS watch](docs/WEAR_OS.md) · [Build from source](#build-and-run) · [Release workflow](docs/RELEASE.md)
 
-The bundled Party pack has 140 challenges across seven categories and two levels. Choose independent spins, elimination or no-repeat turns, then personalize the wheel and feedback from Settings.
+The bundled Party pack has 140 challenges across seven categories and two levels. Both apps offer independent spins, elimination and no-repeat turns.
 
-## How to play
+## Play on an Android phone
+
+Choose the player count, **Classic** or **Party**, and a game rule. In Party mode, choose a level and category or **Surprise Me**. Tap **Start game**, then **Spin**. In Party mode, **Skip** replaces the prompt for the same player and **Done** returns to the wheel.
+
+Open **Statistics** for the spin count, round progress, individual selections and recent results. **Restart** clears the current game. **Setup** lets you change the rules for a new game.
+
+## Play on Wear OS
 
 Choose **Classic** for the wheel alone. For a challenge after each spin, choose **Party**, pick a level, then select a category or **Surprise Me**. Each new session starts on Casual.
 
@@ -46,7 +52,7 @@ Tap the player count, then the gear and **Spin & feedback**. Choose **2 s**, **3
 
 Open the repository root in Android Studio. Set the Gradle JDK to **17** and install **Android SDK Platform 35** and **Android SDK Build-Tools 36.0.0** through SDK Manager. Use the bundled Gradle wrapper for the checked-out branch.
 
-Run the challenge pack validator, shared game tests, watch unit tests and debug build from the repository root.
+Run the challenge pack validator, shared game tests, watch unit tests and both debug builds from the repository root.
 
 **Windows PowerShell**
 
@@ -60,7 +66,9 @@ Run the challenge pack validator, shared game tests, watch unit tests and debug 
 sh ./gradlew :buildSrc:test :game:test testDebugUnitTest assembleDebug
 ```
 
-The debug APK, Android’s installable app package, is written to `app/build/outputs/apk/debug/app-debug.apk`. Both variants can run on the same watch. Each has its own saved player count, themes, initials and feedback preferences.
+In Android Studio, select **phone** for an Android phone or phone emulator and **app** for Wear OS. The phone debug APK is at `phone/build/outputs/apk/debug/phone-debug.apk` and uses `dev.wristroulette.phone.debug`. To test standalone play, enable airplane mode before first launch and rotate the phone during a spin and a challenge.
+
+The watch debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Both watch variants can run on the same watch. Each has its own saved player count, themes, initials and feedback preferences.
 
 | Build | Launcher name | Application ID |
 |---|---|---|
@@ -100,7 +108,7 @@ Follow the [Wear OS deployment guide](docs/WEAR_OS.md) to run a debug build or i
 
 ## How it works
 
-The [game module](game/build.gradle) is a Kotlin/JVM library for the watch and future Android phone app. It has no Android or Compose dependencies. Run `./gradlew :game:test` to test the rules independently. The watch app loads the bundled asset and passes its stream to the shared reader.
+The [game module](game/build.gradle) is a Kotlin/JVM library shared by the watch and Android phone apps. It has no Android or Compose dependencies. Run `./gradlew :game:test` to test the rules independently. Each app loads its bundled asset and passes its stream to the shared reader.
 
 - [MainActivity.kt](app/src/main/java/dev/wristroulette/MainActivity.kt) draws the wheel with Compose for Wear OS, handles taps and requests haptic ticks during the spin followed by a confirmation pulse. It stores preferences locally in SharedPreferences.
 - [Wheel.kt](game/src/main/kotlin/dev/wristroulette/Wheel.kt) contains the pure Kotlin math. It picks a player uniformly, chooses a landing point away from the wedge boundaries and calculates the slowdown independently of rendering.
